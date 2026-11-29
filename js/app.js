@@ -1167,12 +1167,13 @@ async function openSaleReceipt(saleId) {
 
       <article class="receipt-paper" data-receipt-paper hidden>
         <div class="receipt-brand">
-          <span class="receipt-mark">DP</span>
-          <span>SALES RECEIPT</span>
+          <strong>DUKAPULSE</strong>
+          <span>SMART BUSINESS MANAGEMENT</span>
+          <span>--------------------------------</span>
         </div>
 
         <h2 data-receipt-business></h2>
-        <p class="receipt-thanks">A record of your purchase</p>
+        <p class="receipt-thanks">SALES RECEIPT</p>
 
         <div class="receipt-meta">
           <div>
@@ -1208,8 +1209,12 @@ async function openSaleReceipt(saleId) {
           <tbody data-receipt-items></tbody>
         </table>
 
+        <div class="receipt-item-count">
+          TOTAL ITEMS: <strong data-receipt-item-count>0</strong>
+        </div>
+
         <div class="receipt-total">
-          <span>GRAND TOTAL</span>
+          <span>TOTAL</span>
           <strong data-receipt-total></strong>
         </div>
 
@@ -1397,6 +1402,14 @@ async function openSaleReceipt(saleId) {
       itemsBody.appendChild(row);
     });
 
+    const totalItems = (items || []).reduce(
+      (sum, item) => sum + Number(item.quantity || 0),
+      0
+    );
+
+    modal.querySelector("[data-receipt-item-count]").textContent =
+      String(totalItems);
+
     const receiptText = [
       businessName,
       "SALES RECEIPT",
@@ -1409,7 +1422,8 @@ async function openSaleReceipt(saleId) {
         `${item.product_name || "Product"} x ${item.quantity} - ${formatKES(item.line_total)}`
       ),
       "",
-      `GRAND TOTAL: ${formatKES(sale.total_amount)}`,
+      `TOTAL ITEMS: ${totalItems}`,
+      `TOTAL: ${formatKES(sale.total_amount)}`,
       ...(cashReceived !== null && Number.isFinite(cashReceived)
         ? [`Cash received: ${formatKES(cashReceived)}`]
         : []),

@@ -5713,3 +5713,250 @@ body.dark-theme #sales-history-view .history-receipt-button:hover {
     color: #000 !important;
   }
 }
+
+/* ==========================================
+   DUKAPULSE PROFESSIONAL POS RECEIPT
+   Supermarket thermal receipt presentation
+========================================== */
+
+.receipt-paper {
+  background: #fff !important;
+  color: #000 !important;
+  font-family: "Courier New", Courier, monospace !important;
+  border: 1px solid #ddd !important;
+  border-radius: 0 !important;
+  box-shadow: 0 5px 22px rgba(0,0,0,.12) !important;
+  line-height: 1.4;
+}
+
+.receipt-paper .receipt-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 0 10px !important;
+  border-bottom: 1px dashed #000;
+  color: #000 !important;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.receipt-paper .receipt-brand strong {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #000;
+}
+
+.receipt-paper .receipt-brand span {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.receipt-paper .receipt-brand span:last-child {
+  letter-spacing: 0;
+}
+
+.receipt-paper .receipt-mark {
+  display: none !important;
+}
+
+.receipt-paper h2 {
+  margin: 12px 0 3px !important;
+  color: #000 !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.receipt-paper .receipt-thanks {
+  margin: 0 0 10px !important;
+  color: #000 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+.receipt-paper .receipt-meta,
+.receipt-paper .receipt-customer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px !important;
+  padding: 9px 0 !important;
+  border-top: 1px dashed #000 !important;
+  border-bottom: 1px dashed #000 !important;
+}
+
+.receipt-paper .receipt-meta span,
+.receipt-paper .receipt-customer span,
+.receipt-paper .receipt-payment span {
+  color: #000 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+}
+
+.receipt-paper .receipt-meta strong,
+.receipt-paper .receipt-customer strong,
+.receipt-paper .receipt-payment strong {
+  color: #000 !important;
+  font-size: 11px !important;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.receipt-paper .receipt-items {
+  width: 100%;
+  margin: 10px 0 5px !important;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: "Courier New", Courier, monospace !important;
+  color: #000 !important;
+}
+
+.receipt-paper .receipt-items th {
+  padding: 7px 2px !important;
+  background: #fff !important;
+  color: #000 !important;
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+  font-size: 9px !important;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.receipt-paper .receipt-items td {
+  padding: 7px 2px !important;
+  background: #fff !important;
+  color: #000 !important;
+  border-bottom: 1px dashed #aaa !important;
+  font-size: 9px !important;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.receipt-paper .receipt-items th:first-child,
+.receipt-paper .receipt-items td:first-child {
+  width: 34%;
+  text-align: left;
+}
+
+.receipt-paper .receipt-items th:nth-child(2),
+.receipt-paper .receipt-items td:nth-child(2) {
+  width: 12%;
+  text-align: center;
+}
+
+.receipt-paper .receipt-items th:nth-child(3),
+.receipt-paper .receipt-items td:nth-child(3) {
+  width: 25%;
+  text-align: right;
+}
+
+.receipt-paper .receipt-items th:nth-child(4),
+.receipt-paper .receipt-items td:nth-child(4) {
+  width: 29%;
+  text-align: right;
+}
+
+.receipt-paper .receipt-item-count {
+  padding: 7px 0;
+  border-bottom: 1px dashed #000;
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.receipt-paper .receipt-item-count strong {
+  font-weight: 900;
+}
+
+.receipt-paper .receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 !important;
+  border-top: 1px dashed #000 !important;
+  border-bottom: 1px dashed #000 !important;
+  color: #000 !important;
+}
+
+.receipt-paper .receipt-total span {
+  color: #000 !important;
+  font-size: 14px !important;
+  font-weight: 900;
+}
+
+.receipt-paper .receipt-total strong {
+  color: #000 !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 18px !important;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.receipt-paper .receipt-settlement {
+  border-bottom: 1px dashed #000 !important;
+}
+
+.receipt-paper .receipt-settlement span,
+.receipt-paper .receipt-settlement strong {
+  color: #000 !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 10px !important;
+}
+
+.receipt-paper .receipt-payment {
+  padding: 9px 0 !important;
+  border-bottom: 1px dashed #000;
+}
+
+.receipt-paper .receipt-footer {
+  margin: 14px 0 5px !important;
+  color: #000 !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 10px !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+.receipt-paper .receipt-powered {
+  margin: 5px 0 0;
+  color: #000 !important;
+  font-size: 9px !important;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.receipt-paper[ data-paper-width="58" ] {
+  font-size: 9px;
+}
+
+@media print {
+  .receipt-paper {
+    background: #fff !important;
+    color: #000 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-family: "Courier New", Courier, monospace !important;
+  }
+
+  .receipt-paper *,
+  .receipt-paper h2,
+  .receipt-paper strong,
+  .receipt-paper span,
+  .receipt-paper td,
+  .receipt-paper th {
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-paper .receipt-items th {
+    background: #fff !important;
+  }
+}
