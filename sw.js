@@ -3,7 +3,7 @@
   Offline application shell and Web Push notifications.
 */
 
-const CACHE_NAME = "dukapulse-shell-v27";
+const CACHE_NAME = "dukapulse-shell-v30";
 
 const APP_FILES = [
   "index.html",
@@ -17,6 +17,7 @@ const APP_FILES = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "assets/images/dukapulse-retail-showcase.jpg",
+  "assets/images/dukapulse-3d-hero.png",
 ];
 
 const INDEX_URL = new URL("index.html", self.registration.scope).href;

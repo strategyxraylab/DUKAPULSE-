@@ -6194,3 +6194,340 @@ body.dark-theme .settings-accordion-content {
     padding: 4px 16px 18px;
   }
 }
+
+/* DUKAPULSE SETTINGS — PHOTOGRAPHIC MANAGEMENT HERO */
+.settings-drawer-panel {
+  padding-top: 22px;
+  background: #f5f8f6;
+}
+
+.settings-drawer-panel .settings-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: -22px calc(-1 * clamp(16px, 3vw, 30px)) 24px;
+  padding: 20px clamp(16px, 3vw, 30px) 38px;
+  min-height: 285px;
+  color: #fff;
+  background-color: #061b13;
+  background-image:
+    linear-gradient(90deg,
+      rgba(2, 18, 12, .97) 0%,
+      rgba(2, 24, 15, .91) 42%,
+      rgba(2, 24, 15, .43) 100%),
+    url("../assets/images/dukapulse-3d-hero.png");
+  background-size: cover;
+  background-position: center;
+  border-bottom: 4px solid #cda746;
+  border-radius: 0 0 30px 0;
+}
+
+.settings-hero .settings-drawer-topbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 15px;
+  margin: 0;
+  border-bottom: 1px solid rgba(218, 190, 111, .35);
+}
+
+.settings-hero .settings-drawer-brand {
+  color: #fff;
+  font-size: 21px;
+  font-weight: 950;
+  letter-spacing: 1.3px;
+}
+
+.settings-hero .settings-drawer-brand span {
+  color: #d8b45d;
+}
+
+.settings-hero .settings-drawer-brand small {
+  display: block;
+  margin-top: 4px;
+  color: #c4d8cc;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.settings-hero #close-settings-drawer {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #101a14;
+  font-size: 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+}
+
+.settings-hero .settings-heading {
+  position: relative;
+  z-index: 1;
+  margin: 34px 0 0;
+}
+
+.settings-hero .settings-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid #e2bd55;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f0d16f, #c79b31);
+  color: #172016;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .8px;
+}
+
+.settings-hero .settings-heading h1 {
+  margin: 12px 0 8px;
+  color: #fff;
+  font-size: clamp(30px, 7vw, 43px);
+  font-weight: 900;
+  letter-spacing: -.8px;
+}
+
+.settings-hero .settings-heading p {
+  max-width: 390px;
+  margin: 0;
+  color: #f0f4ef;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* White rounded accordion cards with mint icon circles */
+.settings-drawer-panel .settings-grid {
+  gap: 12px;
+}
+
+.settings-drawer-panel .settings-card.settings-accordion-item {
+  overflow: hidden;
+  padding: 0 !important;
+  border: 1px solid #e4eae5;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(16, 45, 29, .055);
+}
+
+.settings-drawer-panel .settings-accordion-trigger {
+  min-height: 82px;
+  padding: 14px 16px;
+  gap: 13px;
+}
+
+.settings-drawer-panel .settings-accordion-trigger .settings-card-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 50%;
+  background: #e2f7e9;
+  color: #087b46;
+  font-size: 22px;
+}
+
+.settings-drawer-panel .settings-accordion-label {
+  gap: 5px;
+}
+
+.settings-drawer-panel .settings-accordion-label strong {
+  color: #142019;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.settings-drawer-panel .settings-accordion-label small {
+  color: #738078;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.settings-drawer-panel .settings-accordion-arrow {
+  color: #17271d;
+  font-size: 22px;
+}
+
+.settings-drawer-panel .settings-accordion-content {
+  padding: 17px 17px 20px;
+  border-top: 1px solid #e8eee9;
+  background: #fff;
+}
+
+.settings-drawer-panel .settings-accordion-trigger[aria-expanded="true"] {
+  background: #f8fcf9;
+}
+
+body.dark-theme .settings-drawer-panel .settings-card.settings-accordion-item,
+body.dark-theme .settings-drawer-panel .settings-accordion-content {
+  border-color: #34483a;
+  background: #142119;
+}
+
+body.dark-theme .settings-drawer-panel .settings-accordion-label strong,
+body.dark-theme .settings-drawer-panel .settings-accordion-arrow {
+  color: #edf5ef;
+}
+
+body.dark-theme .settings-drawer-panel .settings-accordion-label small {
+  color: #aabbb0;
+}
+
+body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded="true"] {
+  background: #1b2c21;
+}
+
+@media (max-width: 480px) {
+  .settings-drawer-panel {
+    padding-top: 17px;
+  }
+
+  .settings-drawer-panel .settings-hero {
+    margin: -17px -14px 20px;
+    padding: 17px 14px 30px;
+    min-height: 265px;
+    background-position: 58% center;
+    border-radius: 0 0 25px 0;
+  }
+
+  .settings-hero .settings-heading {
+    margin-top: 28px;
+  }
+
+  .settings-drawer-panel .settings-accordion-trigger {
+    min-height: 76px;
+    padding: 12px;
+    gap: 11px;
+  }
+
+  .settings-drawer-panel .settings-accordion-trigger .settings-card-icon {
+    width: 43px;
+    height: 43px;
+    flex-basis: 43px;
+  }
+
+  .settings-drawer-panel .settings-accordion-label strong {
+    font-size: 13px;
+  }
+
+  .settings-drawer-panel .settings-accordion-label small {
+    font-size: 10px;
+  }
+}
+
+/* DUKAPULSE SETTINGS — FINAL MOBILE VISUAL POLISH */
+.settings-drawer-panel .settings-hero {
+  min-height: 325px;
+  padding-bottom: 44px;
+  background-position: 68% center;
+  background-image:
+    linear-gradient(90deg,
+      rgba(2, 17, 11, .98) 0%,
+      rgba(2, 21, 13, .90) 43%,
+      rgba(2, 21, 13, .28) 100%),
+    url("../assets/images/dukapulse-3d-hero.png");
+  border-bottom: 5px solid #d5ad4e;
+}
+
+.settings-hero .settings-drawer-brand {
+  font-size: 23px;
+  letter-spacing: 1.5px;
+}
+
+.settings-hero .settings-drawer-brand small {
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.settings-hero .settings-heading {
+  margin-top: 43px;
+}
+
+.settings-hero .settings-heading h1 {
+  font-size: clamp(36px, 8vw, 46px);
+  margin-top: 13px;
+}
+
+.settings-hero .settings-heading p {
+  font-size: 14px;
+  max-width: 420px;
+}
+
+.settings-drawer-panel .settings-grid {
+  gap: 14px;
+}
+
+.settings-drawer-panel .settings-accordion-trigger {
+  min-height: 94px;
+  padding: 16px 18px;
+  gap: 15px;
+}
+
+.settings-drawer-panel .settings-accordion-trigger .settings-card-icon {
+  width: 54px;
+  height: 54px;
+  flex-basis: 54px;
+  font-size: 25px;
+  background: #e0f7e8;
+  color: #087b46;
+}
+
+.settings-drawer-panel .settings-accordion-label strong {
+  font-size: 15px;
+}
+
+.settings-drawer-panel .settings-accordion-label small {
+  font-size: 11px;
+}
+
+.settings-drawer-panel .settings-accordion-arrow {
+  font-size: 25px;
+}
+
+@media (max-width: 480px) {
+  .settings-drawer-panel .settings-hero {
+    min-height: 315px;
+    padding: 17px 14px 37px;
+    margin: -17px -14px 22px;
+    background-position: 70% center;
+  }
+
+  .settings-hero .settings-heading {
+    margin-top: 42px;
+  }
+
+  .settings-hero .settings-heading h1 {
+    font-size: 38px;
+  }
+
+  .settings-hero .settings-heading p {
+    font-size: 12px;
+    max-width: 300px;
+  }
+
+  .settings-drawer-panel .settings-accordion-trigger {
+    min-height: 88px;
+    padding: 14px;
+    gap: 13px;
+  }
+
+  .settings-drawer-panel .settings-accordion-trigger .settings-card-icon {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+
+  .settings-drawer-panel .settings-accordion-label strong {
+    font-size: 14px;
+  }
+
+  .settings-drawer-panel .settings-accordion-label small {
+    font-size: 10px;
+  }
+}
