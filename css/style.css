@@ -6531,3 +6531,42 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     font-size: 10px;
   }
 }
+
+/* DUKAPULSE 3D DASHBOARD BRAND HEADER */
+.dashboard-header {
+  position: relative;
+  isolation: isolate;
+  min-height: 92px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,1) 0%,
+      rgba(255,255,255,.97) 30%,
+      rgba(255,255,255,.68) 58%,
+      rgba(255,255,255,.22) 100%
+    ),
+    url("../assets/images/dukapulse-home-header-3d.png");
+  background-repeat: no-repeat;
+  background-position: center, right center;
+  background-size: 100% 100%, auto 175%;
+}
+
+.dashboard-header .brand,
+.dashboard-header .dashboard-header-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-header .brand {
+  color: #08784f;
+  text-shadow: 0 1px 5px rgba(255,255,255,.7);
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    min-height: 82px;
+    background-size: 100% 100%, auto 145%;
+    background-position: center, right center;
+  }
+}
