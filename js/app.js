@@ -218,9 +218,16 @@ openSettingsButton.addEventListener("click", () => {
 
   const nameInput = document.getElementById("settings-business-name");
   const message = document.getElementById("settings-business-message");
+  const cashierNameInput = document.getElementById("settings-cashier-name");
+  const cashierMessage = document.getElementById("settings-cashier-message");
 
   nameInput.value = currentBusinessRecord?.business_name || "";
   message.textContent = "";
+
+  if (cashierNameInput) {
+    cashierNameInput.value = currentUser?.user_metadata?.full_name || "";
+  }
+  if (cashierMessage) cashierMessage.textContent = "";
 });
 
 document.addEventListener("click", event => {
@@ -290,6 +297,57 @@ document.getElementById("settings-business-form").addEventListener(
     } finally {
       saveButton.disabled = false;
       saveButton.textContent = "Save business name";
+    }
+  }
+);
+
+/* CASHIER PROFILE SETTINGS */
+document.getElementById("settings-cashier-form").addEventListener(
+  "submit",
+  async event => {
+    event.preventDefault();
+
+    const nameInput = document.getElementById("settings-cashier-name");
+    const saveButton = document.getElementById("save-cashier-name");
+    const message = document.getElementById("settings-cashier-message");
+    const fullName = nameInput.value.trim();
+
+    if (!fullName || fullName.length > 100) {
+      message.textContent = "Please enter your full name (maximum 100 characters).";
+      return;
+    }
+
+    if (!currentUser || !supabaseClient) {
+      message.textContent = "Your account is not ready. Please refresh and try again.";
+      return;
+    }
+
+    if (fullName === (currentUser.user_metadata?.full_name || "").trim()) {
+      message.textContent = "Your cashier name is already up to date.";
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+    message.textContent = "Updating your cashier profile...";
+
+    try {
+      const { data, error } = await supabaseClient.auth.updateUser({
+        data: { full_name: fullName }
+      });
+
+      if (error) throw error;
+
+      if (data.user) currentUser = data.user;
+
+      nameInput.value = currentUser.user_metadata?.full_name || fullName;
+      message.textContent = "Cashier name updated successfully. It will appear on future receipts.";
+    } catch (error) {
+      console.error("Cashier name update failed:", error);
+      message.textContent = error.message || "Could not update your cashier name.";
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save cashier name";
     }
   }
 );
@@ -786,9 +844,15 @@ document.getElementById("login-form").addEventListener("submit", async event => 
 document.getElementById("register-form").addEventListener("submit", async event => {
   event.preventDefault();
 
+  const fullName = document.getElementById("register-full-name").value.trim();
   const businessName = document.getElementById("business-name").value.trim();
   const email = document.getElementById("register-email").value.trim();
   const password = document.getElementById("register-password").value;
+
+  if (!fullName || fullName.length > 100) {
+    showMessage("register-message", "Please enter your full name (maximum 100 characters).");
+    return;
+  }
 
   if (!supabaseClient) {
     showMessage("register-message", "Supabase is not connected.");
@@ -803,6 +867,7 @@ document.getElementById("register-form").addEventListener("submit", async event 
       password,
       options: {
         data: {
+          full_name: fullName,
           business_name: businessName
         }
       }

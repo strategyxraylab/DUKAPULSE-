@@ -115,6 +115,9 @@
           <p class="subheading">Set up your business workspace.</p>
 
           <form id="register-form">
+            <label for="register-full-name">Your full name</label>
+            <input id="register-full-name" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required>
+
             <label for="business-name">Business name</label>
             <input id="business-name" type="text" placeholder="Your shop name" required>
 
@@ -1131,6 +1134,21 @@
         <p class="settings-help">This name identifies your business in DUKAPULSE.</p>
         <button type="submit" class="primary-button" id="save-business-name">Save business name</button>
         <p id="settings-business-message" class="settings-message" role="status"></p>
+      </form>
+    </article>
+
+    <article class="settings-card" id="settings-cashier-profile">
+      <div class="settings-card-heading">
+        <span class="settings-card-icon">♙</span>
+        <div><h2>Cashier Profile</h2><p>Set the name printed on your sales receipts.</p></div>
+      </div>
+      <form id="settings-cashier-form">
+        <label for="settings-cashier-name">Full name</label>
+        <input id="settings-cashier-name" type="text" maxlength="100"
+          autocomplete="name" placeholder="Enter your full name" required>
+        <p class="settings-help">This name will appear on future sales receipts.</p>
+        <button type="submit" class="primary-button" id="save-cashier-name">Save cashier name</button>
+        <p id="settings-cashier-message" class="settings-message" role="status"></p>
       </form>
     </article>
 
