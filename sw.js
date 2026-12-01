@@ -3,7 +3,7 @@
   Offline application shell and Web Push notifications.
 */
 
-const CACHE_NAME = "dukapulse-shell-v31";
+const CACHE_NAME = "dukapulse-shell-v32";
 
 const APP_FILES = [
   "index.html",
