@@ -2722,6 +2722,7 @@ async function loadBusinessIntelligence() {
     const chartData = [...buckets.values()];
     const svgNS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNS, "svg");
+
     svg.setAttribute("viewBox", "0 0 720 270");
     svg.setAttribute("role", "presentation");
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -2733,59 +2734,175 @@ async function loadBusinessIntelligence() {
 
     const left = 48;
     const right = 704;
-    const top = 18;
+    const top = 22;
     const bottom = 210;
     const width = right - left;
     const height = bottom - top;
-    const groupWidth = width / Math.max(chartData.length, 1);
-    const barWidth = Math.max(3, Math.min(17, groupWidth * 0.31));
+    const step = width / Math.max(chartData.length - 1, 1);
 
+    const makeSvgElement = (tag, attributes = {}) => {
+      const element = document.createElementNS(svgNS, tag);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, String(value));
+      });
+      return element;
+    };
+
+    const defs = makeSvgElement("defs");
+
+    const salesGradient = makeSvgElement("linearGradient", {
+      id: "duka-sales-line-gradient",
+      x1: "0",
+      y1: "0",
+      x2: "1",
+      y2: "0"
+    });
+    salesGradient.append(
+      makeSvgElement("stop", { offset: "0%", "stop-color": "#00A879" }),
+      makeSvgElement("stop", { offset: "100%", "stop-color": "#42F5B5" })
+    );
+
+    const expenseGradient = makeSvgElement("linearGradient", {
+      id: "duka-expense-line-gradient",
+      x1: "0",
+      y1: "0",
+      x2: "1",
+      y2: "0"
+    });
+    expenseGradient.append(
+      makeSvgElement("stop", { offset: "0%", "stop-color": "#D99755" }),
+      makeSvgElement("stop", { offset: "100%", "stop-color": "#FFD18A" })
+    );
+
+    const glow = makeSvgElement("filter", {
+      id: "duka-chart-glow",
+      x: "-40%",
+      y: "-40%",
+      width: "180%",
+      height: "180%"
+    });
+    glow.appendChild(makeSvgElement("feGaussianBlur", {
+      stdDeviation: "3",
+      result: "blur"
+    }));
+
+    defs.append(salesGradient, expenseGradient, glow);
+    svg.appendChild(defs);
+
+    // Subtle horizontal guides.
     for (let i = 0; i <= 4; i++) {
       const y = top + height * i / 4;
-      const grid = document.createElementNS(svgNS, "line");
-      grid.setAttribute("x1", left);
-      grid.setAttribute("x2", right);
-      grid.setAttribute("y1", y);
-      grid.setAttribute("y2", y);
-      grid.setAttribute("stroke", "#263746");
-      grid.setAttribute("stroke-dasharray", "4 5");
-      svg.appendChild(grid);
+      svg.appendChild(makeSvgElement("line", {
+        x1: left,
+        x2: right,
+        y1: y,
+        y2: y,
+        stroke: "#294238",
+        "stroke-opacity": "0.65",
+        "stroke-dasharray": "3 6"
+      }));
     }
 
-    chartData.forEach((point, index) => {
-      const center = left + groupWidth * (index + 0.5);
+    const getCoordinates = field => chartData.map((point, index) => ({
+      x: chartData.length === 1
+        ? (left + right) / 2
+        : left + step * index,
+      y: bottom - (point[field] / maxValue) * height,
+      value: point[field],
+      key: point.key
+    }));
 
-      [
-        { field: "sales", color: "#20B486", offset: -barWidth / 2 },
-        { field: "expenses", color: "#F0A36B", offset: barWidth / 2 }
-      ].forEach(series => {
-        const value = point[series.field];
-        const barHeight = value / maxValue * height;
-        const rect = document.createElementNS(svgNS, "rect");
+    // Smooth cubic curves through the actual daily/monthly totals.
+    const smoothPath = points => {
+      if (!points.length) return "";
+      if (points.length === 1) {
+        return `M ${points[0].x} ${points[0].y}`;
+      }
 
-        rect.setAttribute("x", center + series.offset - barWidth / 2);
-        rect.setAttribute("y", bottom - barHeight);
-        rect.setAttribute("width", barWidth);
-        rect.setAttribute("height", Math.max(0, barHeight));
-        rect.setAttribute("rx", "3");
-        rect.setAttribute("fill", series.color);
+      let path = `M ${points[0].x} ${points[0].y}`;
 
-        const title = document.createElementNS(svgNS, "title");
-        title.textContent = `${bucketLabel(point.key)} — ${series.field}: ${money(value)}`;
-        rect.appendChild(title);
-        svg.appendChild(rect);
+      for (let i = 0; i < points.length - 1; i++) {
+        const current = points[i];
+        const next = points[i + 1];
+        const middle = (current.x + next.x) / 2;
+
+        path += ` C ${middle} ${current.y}, ${middle} ${next.y}, ${next.x} ${next.y}`;
+      }
+
+      return path;
+    };
+
+    const series = [
+      {
+        field: "sales",
+        color: "url(#duka-sales-line-gradient)",
+        glowColor: "#20E7A6",
+        points: getCoordinates("sales")
+      },
+      {
+        field: "expenses",
+        color: "url(#duka-expense-line-gradient)",
+        glowColor: "#F0B66F",
+        points: getCoordinates("expenses")
+      }
+    ];
+
+    series.forEach(item => {
+      const pathData = smoothPath(item.points);
+
+      // Soft glow behind the main line.
+      svg.appendChild(makeSvgElement("path", {
+        d: pathData,
+        fill: "none",
+        stroke: item.glowColor,
+        "stroke-width": "8",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        opacity: "0.18",
+        filter: "url(#duka-chart-glow)"
+      }));
+
+      svg.appendChild(makeSvgElement("path", {
+        d: pathData,
+        fill: "none",
+        stroke: item.color,
+        "stroke-width": "3.5",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      }));
+
+      item.points.forEach(point => {
+        const marker = makeSvgElement("circle", {
+          cx: point.x,
+          cy: point.y,
+          r: "3.5",
+          fill: "#0A1913",
+          stroke: item.glowColor,
+          "stroke-width": "2"
+        });
+
+        const title = makeSvgElement("title");
+        title.textContent =
+          `${bucketLabel(point.key)} — ${item.field}: ${money(point.value)}`;
+        marker.appendChild(title);
+        svg.appendChild(marker);
       });
     });
 
+    // Keep the original first, middle and last date labels.
     [0, Math.floor((chartData.length - 1) / 2), chartData.length - 1]
       .filter((value, index, array) => array.indexOf(value) === index)
       .forEach(index => {
-        const label = document.createElementNS(svgNS, "text");
-        label.setAttribute("x", left + groupWidth * (index + 0.5));
-        label.setAttribute("y", "242");
-        label.setAttribute("text-anchor", "middle");
-        label.setAttribute("fill", "#94A3B8");
-        label.setAttribute("font-size", "11");
+        const label = makeSvgElement("text", {
+          x: chartData.length === 1
+            ? (left + right) / 2
+            : left + step * index,
+          y: "242",
+          "text-anchor": "middle",
+          fill: "#A5BDB1",
+          "font-size": "11"
+        });
+
         label.textContent = bucketLabel(chartData[index].key);
         svg.appendChild(label);
       });

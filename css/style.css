@@ -7046,3 +7046,127 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     transition: none !important;
   }
 }
+
+
+/* DUKAPULSE PREMIUM ANALYTICS VISUAL UPGRADE */
+#dashboard-view .dashboard-welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image:
+    linear-gradient(90deg,
+      rgba(4, 18, 13, .98) 0%,
+      rgba(4, 22, 16, .92) 43%,
+      rgba(4, 20, 15, .48) 100%),
+    url("../assets/images/dukapulse-home-header-3d.png");
+  background-position: center, right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border-color: rgba(32, 231, 166, .38);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, .25),
+    inset 0 1px rgba(255, 255, 255, .06);
+}
+
+#dashboard-view .dashboard-welcome > * {
+  position: relative;
+  z-index: 2;
+}
+
+#dashboard-view .dashboard-welcome::after {
+  z-index: 1;
+  pointer-events: none;
+  border-color: rgba(32, 231, 166, .14);
+}
+
+/* Emphasise the four principal business indicators. */
+#dashboard-view .dashboard-card:nth-child(-n+4) {
+  border-color: rgba(32, 231, 166, .32);
+  background:
+    linear-gradient(145deg, rgba(18, 48, 37, .98), rgba(6, 19, 14, .98));
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, .18),
+    inset 0 1px rgba(255, 255, 255, .035);
+}
+
+#dashboard-view .dashboard-card:nth-child(-n+4) strong {
+  color: #4AF0B5;
+  text-shadow: 0 0 18px rgba(32, 231, 166, .13);
+}
+
+#dashboard-view .dashboard-card:nth-child(5) {
+  border-color: rgba(205, 169, 103, .25);
+}
+
+/* Responsive two-column financial layout with inventory below. */
+#dashboard-view .analytics-insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+
+#dashboard-view .analytics-insight-grid > .analytics-mini-panel:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+#dashboard-view .analytics-mini-panel {
+  min-width: 0;
+  padding: clamp(15px, 2vw, 22px);
+}
+
+/* Smooth performance line chart. */
+#dashboard-view .analytics-chart {
+  min-width: 0;
+}
+
+#dashboard-view .analytics-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+#dashboard-view .analytics-legend .legend-sales {
+  background: #20E7A6;
+  box-shadow: 0 0 9px rgba(32, 231, 166, .5);
+}
+
+#dashboard-view .analytics-legend .legend-expenses {
+  background: #F0B66F;
+  box-shadow: 0 0 9px rgba(240, 182, 111, .35);
+}
+
+#dashboard-view .financial-donut {
+  box-shadow: 0 0 24px rgba(32, 231, 166, .10);
+}
+
+#dashboard-view .stock-bar-track {
+  overflow: hidden;
+  background: rgba(151, 190, 171, .13);
+}
+
+#dashboard-view .stock-bar-fill {
+  background: linear-gradient(90deg, #079B70, #35E8AD);
+  box-shadow: 0 0 10px rgba(32, 231, 166, .18);
+}
+
+@media (max-width: 600px) {
+  #dashboard-view .dashboard-welcome {
+    background-position: center, 62% center;
+  }
+
+  #dashboard-view .analytics-insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #dashboard-view .analytics-insight-grid > .analytics-mini-panel:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard-view .dashboard-card {
+    transition: none !important;
+  }
+}
