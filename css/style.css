@@ -7170,3 +7170,116 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     transition: none !important;
   }
 }
+
+
+/* ==========================================
+   DUKAPULSE SALES HISTORY READABILITY UPGRADE
+   Scoped to the full Sales History page
+========================================== */
+
+#sales-history-view .table-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #385343;
+  border-radius: 12px;
+  background: #0b1711;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #397456 #101d16;
+}
+
+#sales-history-view .inventory-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  background: #101d16;
+  font-size: 14px;
+}
+
+#sales-history-view .inventory-table thead th {
+  padding: 16px 13px;
+  background: #1b3929 !important;
+  color: #eafff1 !important;
+  border-bottom: 2px solid #397653;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+#sales-history-view .inventory-table tbody tr:nth-child(odd) td {
+  background: #101d16 !important;
+}
+
+#sales-history-view .inventory-table tbody tr:nth-child(even) td {
+  background: #17271d !important;
+}
+
+#sales-history-view .inventory-table tbody td {
+  padding: 16px 13px;
+  color: #e5f2e9 !important;
+  border-top: 1px solid #304b39;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#sales-history-view .inventory-table tbody td:nth-child(2) {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+#sales-history-view .inventory-table tbody td:nth-child(3) {
+  color: #c5d9cb !important;
+}
+
+#sales-history-view .inventory-table tbody td:nth-child(4) {
+  color: #55eab0 !important;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+#sales-history-view .inventory-table tbody tr:hover td {
+  background: #243d2d !important;
+  color: #ffffff !important;
+}
+
+#sales-history-view .inventory-table .table-empty {
+  padding: 28px 16px !important;
+  color: #d0e3d5 !important;
+  text-align: center;
+}
+
+#sales-history-view .history-receipt-button {
+  min-height: 42px;
+  padding: 9px 13px;
+  background: #173c2a !important;
+  border: 1px solid #4a9b70 !important;
+  border-radius: 9px;
+  color: #72f0b9 !important;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+#sales-history-view .history-receipt-button:hover {
+  background: #24613f !important;
+  border-color: #70dca3 !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 600px) {
+  #sales-history-view .inventory-table {
+    min-width: 760px;
+  }
+
+  #sales-history-view .inventory-table tbody td {
+    padding: 15px 12px;
+    font-size: 13px;
+  }
+
+  #sales-history-view .inventory-table thead th {
+    padding: 14px 12px;
+  }
+}
