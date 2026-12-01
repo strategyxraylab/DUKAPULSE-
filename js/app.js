@@ -198,6 +198,91 @@ const settingsMenuButton = document.getElementById("settings-menu-button");
 const settingsView = document.getElementById("settings-view");
 const closeSettingsDrawerButton = document.getElementById("close-settings-drawer");
 
+
+function buildSettingsAccordion() {
+  const cards = settingsView.querySelectorAll(".settings-card");
+
+  cards.forEach((card, index) => {
+    const heading = Array.from(card.children).find(child =>
+      child.classList.contains("settings-card-heading")
+    );
+
+    if (!heading) return;
+
+    const icon = heading.querySelector(".settings-card-icon");
+    const title = heading.querySelector("h2");
+    const description = heading.querySelector("p");
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "settings-accordion-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+
+    const panel = document.createElement("div");
+    panel.className = "settings-accordion-content";
+    panel.id = `${card.id || `settings-${index}`}-content`;
+    panel.hidden = true;
+
+    trigger.setAttribute("aria-controls", panel.id);
+
+    if (icon) {
+      const iconCopy = icon.cloneNode(true);
+      iconCopy.setAttribute("aria-hidden", "true");
+      trigger.appendChild(iconCopy);
+    }
+
+    const label = document.createElement("span");
+    label.className = "settings-accordion-label";
+
+    const titleText = document.createElement("strong");
+    titleText.textContent = title?.textContent.trim() || "Settings";
+
+    const descriptionText = document.createElement("small");
+    descriptionText.textContent = description?.textContent.trim() || "";
+
+    label.append(titleText, descriptionText);
+
+    const arrow = document.createElement("span");
+    arrow.className = "settings-accordion-arrow";
+    arrow.textContent = "⌄";
+    arrow.setAttribute("aria-hidden", "true");
+
+    trigger.append(label, arrow);
+
+    let node = heading.nextSibling;
+    while (node) {
+      const next = node.nextSibling;
+      panel.appendChild(node);
+      node = next;
+    }
+
+    heading.remove();
+    card.prepend(trigger);
+    card.appendChild(panel);
+    card.classList.add("settings-accordion-item");
+
+    trigger.addEventListener("click", () => {
+      const opening = panel.hidden;
+
+      settingsView.querySelectorAll(".settings-accordion-item").forEach(other => {
+        if (other === card) return;
+
+        const otherPanel = other.querySelector(".settings-accordion-content");
+        const otherTrigger = other.querySelector(".settings-accordion-trigger");
+
+        if (otherPanel) otherPanel.hidden = true;
+        if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+      });
+
+      panel.hidden = !opening;
+      trigger.setAttribute("aria-expanded", String(opening));
+    });
+  });
+}
+
+buildSettingsAccordion();
+
+
 function openSettingsDrawer() {
   const nameInput = document.getElementById("settings-business-name");
   const message = document.getElementById("settings-business-message");

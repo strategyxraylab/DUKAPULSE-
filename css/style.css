@@ -5995,7 +5995,8 @@ body.dark-theme #sales-history-view .history-receipt-button:hover {
 .settings-drawer-panel {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
+  right: auto;
   width: min(570px, 94vw);
   height: 100%;
   height: 100dvh;
@@ -6005,8 +6006,8 @@ body.dark-theme #sales-history-view .history-receipt-button:hover {
   overscroll-behavior: contain;
   background: #f7faf8;
   color: var(--text);
-  box-shadow: -18px 0 55px rgba(0, 0, 0, .18);
-  transform: translateX(100%);
+  box-shadow: 18px 0 55px rgba(0, 0, 0, .18);
+  transform: translateX(-100%);
   transition: transform .32s cubic-bezier(.2, .75, .25, 1);
   -webkit-overflow-scrolling: touch;
 }
@@ -6110,5 +6111,86 @@ body.dark-theme #close-settings-drawer {
 
   #settings-view.settings-drawer-open {
     animation: none;
+  }
+}
+
+
+
+/* DUKAPULSE LEFT DRAWER ACCORDION */
+.settings-drawer-panel .settings-accordion-item {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.settings-accordion-trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 13px;
+  padding: 18px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-accordion-trigger .settings-card-icon {
+  flex-shrink: 0;
+}
+
+.settings-accordion-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.settings-accordion-label strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.settings-accordion-label small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.settings-accordion-arrow {
+  font-size: 23px;
+  transition: transform .2s ease;
+}
+
+.settings-accordion-trigger[aria-expanded="true"] .settings-accordion-arrow {
+  transform: rotate(180deg);
+}
+
+.settings-accordion-content {
+  padding: 4px 20px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-accordion-content[hidden] {
+  display: none !important;
+}
+
+.settings-accordion-trigger:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -3px;
+}
+
+body.dark-theme .settings-accordion-content {
+  border-color: #34483a;
+}
+
+@media (max-width: 480px) {
+  .settings-accordion-trigger {
+    padding: 16px;
+  }
+
+  .settings-accordion-content {
+    padding: 4px 16px 18px;
   }
 }
