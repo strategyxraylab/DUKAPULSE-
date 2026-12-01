@@ -2999,8 +2999,13 @@ async function loadBusinessIntelligence() {
           value.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
           value.className = change > 0 ? "growth-up" :
             change < 0 ? "growth-down" : "growth-neutral";
+        } else if (metric.current > 0) {
+          value.textContent = metric.label === "Sales change"
+            ? "New sales"
+            : "New expenses";
+          value.className = "growth-up";
         } else {
-          value.textContent = "N/A";
+          value.textContent = "No activity";
           value.className = "growth-neutral";
         }
 
