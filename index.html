@@ -197,16 +197,10 @@
             id="settings-menu-button"
             class="settings-menu-button"
             type="button"
-            aria-label="More options"
+            aria-label="Open settings"
             aria-expanded="false"
-            aria-controls="settings-menu"
-          >⋮</button>
-
-          <div id="settings-menu" class="settings-menu hidden">
-            <button id="open-settings-button" type="button">
-              <span>⚙</span> Settings
-            </button>
-          </div>
+            aria-controls="settings-view"
+          >☰</button>
         </div>
 
         <button id="logout-button" class="logout-button" type="button">
@@ -1111,6 +1105,11 @@
 
 
 <section id="settings-view" class="workspace-section hidden">
+  <div class="settings-drawer-panel" role="dialog" aria-modal="true" aria-label="DUKAPULSE Settings">
+  <div class="settings-drawer-topbar">
+    <span class="settings-drawer-brand">DUKAPULSE <small>SETTINGS</small></span>
+    <button type="button" id="close-settings-drawer" aria-label="Close settings">×</button>
+  </div>
   <!-- DUKAPULSE SETTINGS UPGRADE V1 -->
   <div class="settings-heading">
     <div>
@@ -1289,6 +1288,7 @@
       </div>
     </article>
 
+  </div>
   </div>
 </section>
 

@@ -5960,3 +5960,155 @@ body.dark-theme #sales-history-view .history-receipt-button:hover {
     background: #fff !important;
   }
 }
+
+
+/* ==========================================
+   DUKAPULSE RIGHT-SIDE SETTINGS DRAWER V1
+========================================== */
+
+.settings-menu-button {
+  font-size: 27px;
+  font-weight: 700;
+}
+
+/* Keep the fixed drawer independent of workspace entrance transforms. */
+#settings-view.settings-drawer-open {
+  animation: none !important;
+  transform: none !important;
+}
+
+#settings-view.settings-drawer-open {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: rgba(5, 18, 11, .56);
+  backdrop-filter: blur(3px);
+  animation: settingsBackdropIn .22s ease both;
+}
+
+.settings-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(570px, 94vw);
+  height: 100%;
+  height: 100dvh;
+  padding: 22px clamp(16px, 3vw, 30px) 35px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f7faf8;
+  color: var(--text);
+  box-shadow: -18px 0 55px rgba(0, 0, 0, .18);
+  transform: translateX(100%);
+  transition: transform .32s cubic-bezier(.2, .75, .25, 1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.settings-drawer-open .settings-drawer-panel {
+  transform: translateX(0);
+}
+
+.settings-drawer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-drawer-brand {
+  color: #087d48;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.settings-drawer-brand small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+#close-settings-drawer {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  color: var(--text);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.settings-drawer-panel .settings-heading {
+  margin-bottom: 22px;
+}
+
+.settings-drawer-panel .settings-heading h1 {
+  font-size: 29px;
+}
+
+.settings-drawer-panel .settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.settings-drawer-panel .settings-profile-card {
+  grid-column: auto;
+}
+
+.settings-drawer-panel .settings-card {
+  padding: 20px;
+}
+
+body.dark-theme .settings-drawer-panel {
+  background: #0d1510;
+  color: #edf5ef;
+}
+
+body.dark-theme .settings-drawer-topbar {
+  border-color: #34483a;
+}
+
+body.dark-theme #close-settings-drawer {
+  background: #19251e;
+  color: #edf5ef;
+  border-color: #405447;
+}
+
+@keyframes settingsBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+  .settings-drawer-panel {
+    width: 94vw;
+    padding: 17px 14px 28px;
+  }
+
+  .settings-drawer-panel .settings-card {
+    padding: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-drawer-panel {
+    transition: none;
+  }
+
+  #settings-view.settings-drawer-open {
+    animation: none;
+  }
+}

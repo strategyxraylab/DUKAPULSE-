@@ -193,29 +193,12 @@ document.querySelectorAll("[data-section]").forEach(button => {
 });
 
 
-/* SETTINGS MENU */
+/* DUKAPULSE RIGHT-SIDE SETTINGS DRAWER */
 const settingsMenuButton = document.getElementById("settings-menu-button");
-const settingsMenu = document.getElementById("settings-menu");
-const openSettingsButton = document.getElementById("open-settings-button");
+const settingsView = document.getElementById("settings-view");
+const closeSettingsDrawerButton = document.getElementById("close-settings-drawer");
 
-function closeSettingsMenu() {
-  settingsMenu.classList.add("hidden");
-  settingsMenuButton.setAttribute("aria-expanded", "false");
-}
-
-settingsMenuButton.addEventListener("click", event => {
-  event.stopPropagation();
-
-  const isOpening = settingsMenu.classList.contains("hidden");
-
-  settingsMenu.classList.toggle("hidden", !isOpening);
-  settingsMenuButton.setAttribute("aria-expanded", String(isOpening));
-});
-
-openSettingsButton.addEventListener("click", () => {
-  closeSettingsMenu();
-  showWorkspaceSection("settings-view");
-
+function openSettingsDrawer() {
   const nameInput = document.getElementById("settings-business-name");
   const message = document.getElementById("settings-business-message");
   const cashierNameInput = document.getElementById("settings-cashier-name");
@@ -228,18 +211,50 @@ openSettingsButton.addEventListener("click", () => {
     cashierNameInput.value = currentUser?.user_metadata?.full_name || "";
   }
   if (cashierMessage) cashierMessage.textContent = "";
-});
 
-document.addEventListener("click", event => {
-  if (!event.target.closest(".settings-menu-wrap")) {
-    closeSettingsMenu();
+  settingsView.classList.remove("hidden");
+  settingsView.classList.add("settings-drawer-open");
+  document.body.classList.add("settings-drawer-active");
+  settingsMenuButton.setAttribute("aria-expanded", "true");
+  document.body.style.overflow = "hidden";
+  history.pushState({ dukapulseSettings: true }, "");
+}
+
+function closeSettingsDrawer(updateHistory = true) {
+  if (!settingsView.classList.contains("settings-drawer-open")) return;
+
+  settingsView.classList.remove("settings-drawer-open");
+  document.body.classList.remove("settings-drawer-active");
+  settingsMenuButton.setAttribute("aria-expanded", "false");
+  document.body.style.overflow = "";
+
+  window.setTimeout(() => {
+    if (!settingsView.classList.contains("settings-drawer-open")) {
+      settingsView.classList.add("hidden");
+    }
+  }, 320);
+
+  if (updateHistory && history.state?.dukapulseSettings) {
+    history.back();
   }
+}
+
+settingsMenuButton.addEventListener("click", openSettingsDrawer);
+closeSettingsDrawerButton.addEventListener("click", () => closeSettingsDrawer());
+
+settingsView.addEventListener("click", event => {
+  if (event.target === settingsView) closeSettingsDrawer();
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeSettingsMenu();
+  if (event.key === "Escape") closeSettingsDrawer();
 });
 
+window.addEventListener("popstate", () => {
+  if (settingsView.classList.contains("settings-drawer-open")) {
+    closeSettingsDrawer(false);
+  }
+});
 
 /* BUSINESS NAME SETTINGS */
 document.getElementById("settings-business-form").addEventListener(
