@@ -7312,3 +7312,57 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
 #dashboard-view .dashboard-nav .nav-link:hover .nav-icon {
   transform: translateY(-1px);
 }
+
+/* DUKAPULSE NAVIGATION ICON FIX */
+.dashboard-nav .nav-link {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+.dashboard-nav .nav-link > svg.nav-icon {
+  display: inline-block !important;
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  max-width: 19px !important;
+  min-height: 19px !important;
+  max-height: 19px !important;
+  flex: 0 0 19px !important;
+  overflow: visible !important;
+  fill: none !important;
+  stroke: #c5a45b !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.dashboard-nav .nav-link > svg.nav-icon * {
+  fill: none !important;
+  stroke: inherit !important;
+}
+
+.dashboard-nav .nav-link.active > svg.nav-icon,
+.dashboard-nav .nav-link:hover > svg.nav-icon {
+  stroke: #20f0ae !important;
+}
+
+@media (max-width: 600px) {
+  .dashboard-nav .nav-link {
+    gap: 6px !important;
+    padding-inline: 11px !important;
+    font-size: 12px !important;
+  }
+
+  .dashboard-nav .nav-link > svg.nav-icon {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    flex-basis: 18px !important;
+  }
+}
