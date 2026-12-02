@@ -14,6 +14,113 @@ if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
   );
 }
 
+
+// ======================================
+// DUKAPULSE SMART OFFLINE EXPERIENCE
+// ======================================
+
+function isNetworkFailure(error) {
+  const message = String(error?.message || error || "").toLowerCase();
+
+  return !navigator.onLine ||
+    /failed to fetch|networkerror|network error|load failed|fetch failed|connection.*(lost|reset|refused|timed out)|internet.*(unavailable|offline)/i.test(message);
+}
+
+function renderSalesLoadError(tableBody, countLabel, colSpan, error, retry) {
+  if (!tableBody) return;
+
+  const offline = isNetworkFailure(error);
+  tableBody.replaceChildren();
+
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+  cell.colSpan = colSpan;
+  cell.className = "table-empty dp-offline-cell";
+
+  const panel = document.createElement("div");
+  panel.className = "dp-offline-panel";
+
+  const icon = document.createElement("div");
+  icon.className = "dp-offline-icon";
+  icon.textContent = "⌁";
+  icon.setAttribute("aria-hidden", "true");
+
+  const heading = document.createElement("h3");
+  heading.textContent = offline
+    ? "You're currently offline"
+    : "We couldn't load your records";
+
+  const description = document.createElement("p");
+  description.textContent = offline
+    ? "Your internet connection appears to be unavailable. Reconnect to continue viewing your latest sales records."
+    : "Something interrupted the request. Please try again in a moment.";
+
+  const note = document.createElement("p");
+  note.className = "dp-offline-note";
+  note.textContent = "Your existing saved business records remain in your account.";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "dp-offline-retry";
+  button.textContent = "↻  Try again";
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    button.textContent = "Retrying...";
+    retry();
+  });
+
+  panel.append(icon, heading, description, note, button);
+  cell.appendChild(panel);
+  row.appendChild(cell);
+  tableBody.appendChild(row);
+
+  if (countLabel) {
+    countLabel.textContent = offline
+      ? "Connection unavailable"
+      : "Records could not be loaded";
+  }
+}
+
+// Update visible sales tables when connectivity changes.
+window.addEventListener("offline", () => {
+  const history = document.getElementById("sales-history-view");
+
+  if (history && !history.classList.contains("hidden")) {
+    renderSalesLoadError(
+      document.getElementById("full-sales-history-body"),
+      document.getElementById("history-results-count"),
+      6,
+      new Error("Network unavailable"),
+      loadFullSalesHistory
+    );
+  }
+
+  const sales = document.getElementById("sales-view");
+
+  if (sales && !sales.classList.contains("hidden")) {
+    renderSalesLoadError(
+      document.getElementById("sales-history-body"),
+      document.getElementById("sales-history-count"),
+      5,
+      new Error("Network unavailable"),
+      loadSalesHistory
+    );
+  }
+});
+
+window.addEventListener("online", () => {
+  const history = document.getElementById("sales-history-view");
+  const sales = document.getElementById("sales-view");
+
+  if (history && !history.classList.contains("hidden")) {
+    loadFullSalesHistory();
+  }
+
+  if (sales && !sales.classList.contains("hidden")) {
+    loadSalesHistory();
+  }
+});
+
 const views = ["login", "register", "forgot", "reset"];
 
 function showView(viewName) {
@@ -1630,6 +1737,14 @@ async function loadSalesHistory() {
 
   if (!currentBusinessRecord || !supabaseClient) return;
 
+  if (!navigator.onLine) {
+    renderSalesLoadError(
+      body, count, 5, new Error("Network unavailable"),
+      loadSalesHistory
+    );
+    return;
+  }
+
   body.replaceChildren();
 
   const loadingRow = document.createElement("tr");
@@ -1640,24 +1755,26 @@ async function loadSalesHistory() {
   loadingRow.appendChild(loadingCell);
   body.appendChild(loadingRow);
 
-  const { data, error } = await supabaseClient
-    .from("sales")
-    .select("id, total_amount, payment_method, sold_at")
-    .eq("business_id", currentBusinessRecord.id)
-    .order("sold_at", { ascending: false })
-    .limit(20);
+  let result;
+
+  try {
+    result = await supabaseClient
+      .from("sales")
+      .select("id, total_amount, payment_method, sold_at")
+      .eq("business_id", currentBusinessRecord.id)
+      .order("sold_at", { ascending: false })
+      .limit(20);
+  } catch (error) {
+    renderSalesLoadError(body, count, 5, error, loadSalesHistory);
+    return;
+  }
+
+  const { data, error } = result;
 
   body.replaceChildren();
 
   if (error) {
-    count.textContent = "Could not load sales history.";
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 5;
-    cell.className = "table-empty";
-    cell.textContent = error.message;
-    row.appendChild(cell);
-    body.appendChild(row);
+    renderSalesLoadError(body, count, 5, error, loadSalesHistory);
     return;
   }
 
@@ -3335,6 +3452,14 @@ async function loadFullSalesHistory() {
 
   if (!tableBody || !currentBusinessRecord || !supabaseClient) return;
 
+  if (!navigator.onLine) {
+    renderSalesLoadError(
+      tableBody, countLabel, 6, new Error("Network unavailable"),
+      loadFullSalesHistory
+    );
+    return;
+  }
+
   const customerSearch = document.getElementById("history-customer-search").value.trim();
   const paymentMethod = document.getElementById("history-payment-filter").value;
   const fromDate = document.getElementById("history-date-from").value;
@@ -3397,19 +3522,25 @@ async function loadFullSalesHistory() {
     query = query.lt("sold_at", dayAfter.toISOString());
   }
 
-  const { data, error, count } = await query.range(firstRecord, lastRecord);
+  let result;
+
+  try {
+    result = await query.range(firstRecord, lastRecord);
+  } catch (error) {
+    renderSalesLoadError(
+      tableBody, countLabel, 6, error, loadFullSalesHistory
+    );
+    return;
+  }
+
+  const { data, error, count } = result;
 
   tableBody.textContent = "";
 
   if (error) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 6;
-    cell.className = "table-empty";
-    cell.textContent = `Could not load sales history: ${error.message}`;
-    row.appendChild(cell);
-    tableBody.appendChild(row);
-    countLabel.textContent = "Sales history could not be loaded.";
+    renderSalesLoadError(
+      tableBody, countLabel, 6, error, loadFullSalesHistory
+    );
     return;
   }
 

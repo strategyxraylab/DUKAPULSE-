@@ -7366,3 +7366,100 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     flex-basis: 18px !important;
   }
 }
+
+
+/* ======================================
+   DUKAPULSE SMART OFFLINE EXPERIENCE
+====================================== */
+
+.dp-offline-cell {
+  padding: 30px 16px !important;
+  white-space: normal !important;
+}
+
+.dp-offline-panel {
+  width: min(100%, 390px);
+  margin: 0 auto;
+  padding: 25px 20px;
+  border: 1px solid rgba(65, 151, 102, .35);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #101b15, #17271d);
+  color: #f2f7f3;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .12);
+}
+
+.dp-offline-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border: 1px solid rgba(211, 174, 91, .5);
+  border-radius: 50%;
+  background: rgba(211, 174, 91, .10);
+  color: #dfbd72;
+  font-size: 31px;
+  font-weight: 700;
+}
+
+.dp-offline-panel h3 {
+  margin: 0 0 9px;
+  color: #f2f7f3;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.dp-offline-panel p {
+  margin: 0 auto 12px;
+  max-width: 330px;
+  color: #c3d1c7;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.dp-offline-panel .dp-offline-note {
+  color: #dfbd72;
+  font-size: 12px;
+}
+
+.dp-offline-retry {
+  min-height: 43px;
+  margin-top: 7px;
+  padding: 10px 23px;
+  border: 1px solid #439c69;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #17643e, #21834f);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dp-offline-retry:hover {
+  background: #26965b;
+}
+
+.dp-offline-retry:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .dp-offline-panel {
+    padding: 22px 14px;
+  }
+
+  .dp-offline-panel h3 {
+    font-size: 16px;
+  }
+
+  .dp-offline-panel p {
+    font-size: 12px;
+  }
+
+  .dp-offline-retry {
+    width: 100%;
+  }
+}
