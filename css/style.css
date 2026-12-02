@@ -7283,3 +7283,32 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     padding: 14px 12px;
   }
 }
+
+/* DUKAPULSE premium navigation icons */
+#dashboard-view .dashboard-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#dashboard-view .dashboard-nav .nav-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: #c5a45b;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s ease, transform .2s ease;
+}
+
+#dashboard-view .dashboard-nav .nav-link.active .nav-icon,
+#dashboard-view .dashboard-nav .nav-link:hover .nav-icon {
+  stroke: #20f0ae;
+}
+
+#dashboard-view .dashboard-nav .nav-link:hover .nav-icon {
+  transform: translateY(-1px);
+}
