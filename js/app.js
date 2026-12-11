@@ -3595,6 +3595,280 @@ async function loadFullSalesHistory() {
   });
 }
 
+
+// CUSTOMER PROFILE LOOKUP BY RECEIPT
+const customerLookupButton = document.getElementById("customer-receipt-lookup");
+const customerReceiptInput = document.getElementById("customer-receipt-search");
+const customerLookupStatus = document.getElementById("customer-lookup-status");
+const customerLookupResults = document.getElementById("customer-lookup-results");
+
+function customerLookupText(parent, tag, value, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.textContent = value == null || value === "" ? "—" : String(value);
+  parent.appendChild(el);
+  return el;
+}
+
+function customerLookupMoney(value) {
+  return formatKES(Number(value) || 0);
+}
+
+function customerLookupDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+async function customerLookupAllPages(makeQuery) {
+  const rows = [];
+  const pageSize = 500;
+  for (let start = 0; ; start += pageSize) {
+    const result = await makeQuery().range(start, start + pageSize - 1);
+    if (result.error) throw result.error;
+    const page = result.data || [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
+function customerLookupSection(parent, heading) {
+  const section = document.createElement("section");
+  section.className = "customer-profile-section";
+  customerLookupText(section, "h4", heading);
+  parent.appendChild(section);
+  return section;
+}
+
+async function lookupCustomerByReceipt() {
+  if (!currentBusinessRecord || !currentBusinessRecord.id) {
+    customerLookupStatus.textContent = "Your business account is not ready. Please reload and try again.";
+    return;
+  }
+
+  const receiptRef = customerReceiptInput.value.trim().toUpperCase();
+  if (!/^[0-9A-F]{8}$/.test(receiptRef)) {
+    customerLookupStatus.textContent = "Enter a valid 8-character receipt reference.";
+    customerLookupResults.classList.add("hidden");
+    return;
+  }
+
+  customerLookupButton.disabled = true;
+  customerLookupResults.replaceChildren();
+  customerLookupResults.classList.add("hidden");
+  customerLookupStatus.textContent = "Searching this business's receipts…";
+
+  try {
+    const businessId = currentBusinessRecord.id;
+
+    const allSales = await customerLookupAllPages(() =>
+      supabaseClient.from("sales")
+        .select("id,business_id,total_amount,payment_method,sold_at,customer_name,customer_phone")
+        .eq("business_id", businessId)
+        .order("id", { ascending: true })
+    );
+
+    const matches = allSales.filter(sale =>
+      String(sale.id).slice(0, 8).toUpperCase() === receiptRef
+    );
+
+    if (!matches.length) {
+      customerLookupStatus.textContent = "No matching receipt was found in this business.";
+      return;
+    }
+    if (matches.length > 1) {
+      customerLookupStatus.textContent =
+        "This receipt reference matches multiple sales. No profile was opened for safety.";
+      return;
+    }
+
+    const matchedSale = matches[0];
+    const phone = (matchedSale.customer_phone || "").trim();
+    const name = (matchedSale.customer_name || "").trim();
+    const nameLooksLikePhone = !phone && /^(?:\+?254|0)[71]\d{8}$/.test(name);
+    const displayPhone = phone || (nameLooksLikePhone ? name : "");
+    const displayName = nameLooksLikePhone ? "" : name;
+    let customerSales = [matchedSale];
+    let identityNote = "";
+
+    if (phone) {
+      customerSales = await customerLookupAllPages(() =>
+        supabaseClient.from("sales")
+          .select("id,business_id,total_amount,payment_method,sold_at,customer_name,customer_phone")
+          .eq("business_id", businessId)
+          .eq("customer_phone", phone)
+          .order("sold_at", { ascending: false })
+      );
+    } else if (name) {
+      customerSales = await customerLookupAllPages(() =>
+        supabaseClient.from("sales")
+          .select("id,business_id,total_amount,payment_method,sold_at,customer_name,customer_phone")
+          .eq("business_id", businessId)
+          .eq("customer_name", name)
+          .order("sold_at", { ascending: false })
+      );
+      identityNote = nameLooksLikePhone
+        ? "This phone number was saved in the customer name field. Records were matched using that stored value."
+        : "Matched by name because no phone number was saved. Other people with the same name may be included.";
+    } else {
+      identityNote = "No customer name or phone was saved. Only this receipt's transaction can be shown.";
+    }
+
+    const saleIds = customerSales.map(sale => sale.id);
+    const saleItems = [];
+    for (let i = 0; i < saleIds.length; i += 100) {
+      const saleIdBatch = saleIds.slice(i, i + 100);
+      const batchItems = await customerLookupAllPages(() =>
+        supabaseClient.from("sale_items")
+          .select("id,sale_id,product_name,quantity,unit_selling_price,line_total")
+          .in("sale_id", saleIdBatch)
+          .order("id", { ascending: true })
+      );
+      saleItems.push(...batchItems);
+    }
+
+    let debts = [];
+    let payments = [];
+    let debtLoadError = false;
+
+    if (phone || name) {
+      try {
+        const debtQuery = () => {
+          let query = supabaseClient.from("debts")
+            .select("id,business_id,sale_id,customer_name,customer_phone,original_amount,due_date,created_at")
+            .eq("business_id", businessId);
+          query = phone ? query.eq("customer_phone", phone) : query.eq("customer_name", name);
+          return query.order("created_at", { ascending: false });
+        };
+
+        debts = await customerLookupAllPages(debtQuery);
+
+        const debtIds = debts.map(debt => debt.id);
+        for (let i = 0; i < debtIds.length; i += 100) {
+          const debtIdBatch = debtIds.slice(i, i + 100);
+          const batchPayments = await customerLookupAllPages(() =>
+            supabaseClient.from("debt_payments")
+              .select("id,business_id,debt_id,amount,payment_method,recorded_by,paid_at")
+              .eq("business_id", businessId)
+              .in("debt_id", debtIdBatch)
+              .order("paid_at", { ascending: true })
+          );
+          payments.push(...batchPayments);
+        }
+      } catch (debtError) {
+        console.error("Customer debt history loading failed:", debtError);
+        debtLoadError = true;
+        debts = [];
+        payments = [];
+      }
+    }
+
+    const totalSpent = customerSales.reduce(
+      (sum, sale) => sum + (Number(sale.total_amount) || 0), 0
+    );
+    const paidByDebt = new Map();
+    payments.forEach(payment => {
+      paidByDebt.set(payment.debt_id,
+        (paidByDebt.get(payment.debt_id) || 0) + (Number(payment.amount) || 0));
+    });
+    const outstanding = debts.reduce((sum, debt) =>
+      sum + Math.max(0, (Number(debt.original_amount) || 0) -
+        (paidByDebt.get(debt.id) || 0)), 0);
+
+    const results = customerLookupResults;
+    results.replaceChildren();
+
+    const profile = customerLookupSection(results, "Customer profile");
+    customerLookupText(profile, "h3",
+      displayName || (nameLooksLikePhone ? "Customer name not recorded" : "Walk-in customer"),
+      "customer-profile-name");
+    customerLookupText(profile, "p", "Phone: " + (displayPhone || "Not recorded"));
+    customerLookupText(profile, "p", "Purchases: " + customerSales.length);
+    customerLookupText(profile, "p", "Total purchase value: " + customerLookupMoney(totalSpent));
+    customerLookupText(profile, "p", "Outstanding debt: " + (debtLoadError ? "Unavailable — could not load debt records" : customerLookupMoney(outstanding)));
+    customerLookupText(profile, "p", "Most recent purchase: " +
+      customerLookupDate(customerSales[0] && customerSales[0].sold_at));
+    if (identityNote) customerLookupText(profile, "p", identityNote, "customer-lookup-note");
+
+    const history = customerLookupSection(results, "Complete purchase history");
+    customerSales.forEach(sale => {
+      const card = document.createElement("article");
+      card.className = "customer-transaction-card";
+      customerLookupText(card, "strong", "Receipt: " + String(sale.id).slice(0, 8).toUpperCase());
+      customerLookupText(card, "p", customerLookupDate(sale.sold_at));
+      customerLookupText(card, "p", "Total: " + customerLookupMoney(sale.total_amount));
+      customerLookupText(card, "p", "Payment: " + (sale.payment_method || "Not recorded"));
+
+      const items = saleItems.filter(item => item.sale_id === sale.id);
+      if (items.length) {
+        const list = document.createElement("ul");
+        items.forEach(item => customerLookupText(list, "li",
+          `${item.product_name || "Item"} × ${Number(item.quantity) || 0} — ${customerLookupMoney(item.line_total)}`));
+        card.appendChild(list);
+      } else {
+        customerLookupText(card, "p", "No item details recorded.");
+      }
+
+      const receiptButton = document.createElement("button");
+      receiptButton.type = "button";
+      receiptButton.className = "history-receipt-button";
+      receiptButton.textContent = "Open receipt";
+      receiptButton.addEventListener("click", () => openSaleReceipt(sale.id));
+      card.appendChild(receiptButton);
+      history.appendChild(card);
+    });
+
+    const debtSection = customerLookupSection(results, "Credit account and repayments");
+    if (debtLoadError) {
+      customerLookupText(debtSection, "p",
+        "Debt records or repayment history could not be loaded. Please try again.");
+    } else if (!debts.length) {
+      customerLookupText(debtSection, "p", "No credit accounts were found for this customer.");
+    } else {
+      debts.forEach(debt => {
+        const paid = paidByDebt.get(debt.id) || 0;
+        const remaining = Math.max(0, (Number(debt.original_amount) || 0) - paid);
+        const card = document.createElement("article");
+        card.className = "customer-transaction-card";
+        customerLookupText(card, "strong", "Credit account");
+        customerLookupText(card, "p", "Original amount: " + customerLookupMoney(debt.original_amount));
+        customerLookupText(card, "p", "Amount repaid: " + customerLookupMoney(paid));
+        customerLookupText(card, "p", "Balance remaining: " + customerLookupMoney(remaining));
+        customerLookupText(card, "p", "Due date: " + (debt.due_date || "Not set"));
+
+        const debtPayments = payments.filter(payment => payment.debt_id === debt.id);
+        if (debtPayments.length) {
+          customerLookupText(card, "strong", "Repayment history");
+          const list = document.createElement("ul");
+          debtPayments.forEach(payment => customerLookupText(list, "li",
+            `${customerLookupDate(payment.paid_at)} — ${customerLookupMoney(payment.amount)} (${payment.payment_method || "Method not recorded"})`));
+          card.appendChild(list);
+        } else {
+          customerLookupText(card, "p", "No repayments recorded.");
+        }
+        debtSection.appendChild(card);
+      });
+    }
+
+    results.classList.remove("hidden");
+    customerLookupStatus.textContent =
+      "Customer records loaded. " + customerSales.length + " transaction(s) found.";
+  } catch (error) {
+    console.error("Customer receipt lookup failed:", error);
+    customerLookupStatus.textContent =
+      "We couldn't load this customer's records. Check your connection and try again.";
+  } finally {
+    customerLookupButton.disabled = false;
+  }
+}
+
+customerLookupButton.addEventListener("click", lookupCustomerByReceipt);
+customerReceiptInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") lookupCustomerByReceipt();
+});
+
+
 document.getElementById("history-search-button").addEventListener("click", () => {
   salesHistoryPage = 0;
   loadFullSalesHistory();

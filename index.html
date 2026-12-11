@@ -678,6 +678,23 @@
           </div>
         </div>
 
+
+        <section id="customer-lookup-panel" class="customer-lookup-panel">
+          <div>
+            <p class="eyebrow">CUSTOMER RECORDS</p>
+            <h3>Find Customer by Receipt</h3>
+            <p>Enter an 8-character receipt reference to view the customer's profile and purchase history.</p>
+          </div>
+          <div class="customer-lookup-controls">
+            <input id="customer-receipt-search" type="search" maxlength="8"
+              autocomplete="off" placeholder="Receipt number (e.g. A1B2C3D4)"
+              aria-label="Receipt number">
+            <button id="customer-receipt-lookup" type="button">Find Customer</button>
+          </div>
+          <p id="customer-lookup-status" class="customer-lookup-status" role="status" aria-live="polite"></p>
+          <div id="customer-lookup-results" class="customer-lookup-results hidden"></div>
+        </section>
+
         <div class="history-filter-panel">
           <div class="history-filter-grid">
             <div>
