@@ -7574,3 +7574,49 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     font-size: 10px;
   }
 }
+
+/* DUKAPULSE FINANCIAL TREND — PROFESSIONAL VISUAL FINISH */
+#dashboard-view .analytics-section {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(32,180,134,.075), transparent 44%),
+    linear-gradient(145deg, #101A16, #0B100D 76%);
+  border-color: rgba(148,163,184,.14);
+  box-shadow: 0 14px 34px rgba(0,0,0,.18);
+}
+
+#dashboard-view .analytics-chart-panel {
+  padding: 20px;
+  background: rgba(255,255,255,.022);
+  border-color: rgba(148,163,184,.12);
+  border-radius: 14px;
+}
+
+#dashboard-view .analytics-chart svg text {
+  font-family: inherit;
+  letter-spacing: .1px;
+}
+
+#dashboard-view .analytics-legend {
+  gap: 16px;
+  color: #B9C8BF;
+}
+
+#dashboard-view .analytics-legend i {
+  box-shadow: none;
+}
+
+#dashboard-view .analytics-chart-detail {
+  border-color: rgba(197,164,91,.19);
+  background: rgba(197,164,91,.055);
+  color: #D8D1BC;
+}
+
+@media (max-width: 600px) {
+  #dashboard-view .analytics-chart-panel {
+    padding: 14px;
+  }
+
+  #dashboard-view .analytics-legend {
+    gap: 11px 14px;
+  }
+}

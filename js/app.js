@@ -2990,17 +2990,17 @@ async function loadBusinessIntelligence() {
         x2: right,
         y1: y,
         y2: y,
-        stroke: "#294238",
-        "stroke-opacity": "0.65",
-        "stroke-dasharray": "3 6"
+        stroke: "#405349",
+        "stroke-opacity": "0.42",
+        "stroke-dasharray": "2 7"
       }));
 
       const axisLabel = makeSvgElement("text", {
         x: left - 10,
         y: y + 4,
         "text-anchor": "end",
-        fill: "#A5BDB1",
-        "font-size": "10"
+        fill: "#9AADA2",
+        "font-size": "10.5"
       });
 
       axisLabel.textContent = formatAxisValue(value);
@@ -3044,7 +3044,7 @@ async function loadBusinessIntelligence() {
           d: smoothPath(segment),
           fill: "none",
           stroke: item.color,
-          "stroke-width": item.field === "profit" ? "3.5" : "2.8",
+          "stroke-width": item.field === "profit" ? "3.0" : "2.4",
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
           "vector-effect": "non-scaling-stroke"
@@ -3055,10 +3055,10 @@ async function loadBusinessIntelligence() {
         const marker = makeSvgElement("circle", {
           cx: point.x,
           cy: point.y,
-          r: "4",
-          fill: "#0A1913",
+          r: "3.5",
+          fill: "#101A15",
           stroke: item.color,
-          "stroke-width": "2.2",
+          "stroke-width": "1.8",
           tabindex: "0",
           role: "button",
           "aria-label": `${bucketLabel(point.key)}, ${item.label}: ${money(point.value)}`
@@ -3097,8 +3097,8 @@ async function loadBusinessIntelligence() {
             : left + step * index,
           y: "239",
           "text-anchor": "middle",
-          fill: "#A5BDB1",
-          "font-size": "11"
+          fill: "#9AADA2",
+          "font-size": "10.5"
         });
 
         label.textContent = bucketLabel(chartData[index].key);
