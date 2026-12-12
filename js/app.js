@@ -2817,14 +2817,24 @@ async function loadBusinessIntelligence() {
       if (!monthly) date.setDate(date.getDate() + i);
 
       const key = bucketKey(date);
-      buckets.set(key, { key, sales: 0, expenses: 0 });
+      buckets.set(key, {
+        key,
+        sales: 0,
+        cogs: 0,
+        expenses: 0,
+        saleIds: new Set(),
+        itemSaleIds: new Set(),
+        costIncomplete: false
+      });
     }
 
     sales.forEach(sale => {
       const date = new Date(sale.sold_at);
       const key = bucketKey(date);
       if (date >= periodStart && date <= now && buckets.has(key)) {
-        buckets.get(key).sales += Number(sale.total_amount || 0);
+        const bucket = buckets.get(key);
+        bucket.sales += Number(sale.total_amount || 0);
+        bucket.saleIds.add(sale.id);
       }
     });
 
@@ -2836,23 +2846,75 @@ async function loadBusinessIntelligence() {
       }
     });
 
-    const chartData = [...buckets.values()];
+    // Assign sale-item costs to their actual sale dates and validate coverage.
+    saleItems.forEach(item => {
+      const sale = saleById.get(item.sale_id);
+      if (!sale) return;
+
+      const date = new Date(sale.sold_at);
+      const key = bucketKey(date);
+
+      if (date >= periodStart && date <= now && buckets.has(key)) {
+        const bucket = buckets.get(key);
+        bucket.itemSaleIds.add(item.sale_id);
+        bucket.cogs += itemCost(item);
+
+        if (
+          item.unit_cost_price === null ||
+          item.unit_cost_price === undefined ||
+          String(item.unit_cost_price).trim() === ""
+        ) {
+          bucket.costIncomplete = true;
+        }
+      }
+    });
+
+    // A sale without any sale-item rows also has incomplete cost data.
+    sales.forEach(sale => {
+      const date = new Date(sale.sold_at);
+      const key = bucketKey(date);
+
+      if (date >= periodStart && date <= now && buckets.has(key)) {
+        const bucket = buckets.get(key);
+
+        if (
+          bucket.saleIds.has(sale.id) &&
+          !bucket.itemSaleIds.has(sale.id)
+        ) {
+          bucket.costIncomplete = true;
+        }
+      }
+    });
+
+    const chartData = [...buckets.values()].map(point => ({
+      ...point,
+      cogs: point.costIncomplete ? null : point.cogs,
+      profit: point.costIncomplete
+        ? null
+        : point.sales - point.cogs - point.expenses
+    }));
+
     const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
 
-    svg.setAttribute("viewBox", "0 0 720 270");
-    svg.setAttribute("role", "presentation");
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const fields = [
+      { field: "sales", label: "Sales revenue", color: "#20B486" },
+      { field: "cogs", label: "Product costs (COGS)", color: "#60A5FA" },
+      { field: "expenses", label: "Operating expenses", color: "#F0A36B" },
+      { field: "profit", label: "Operating profit", color: "#42F5B5" }
+    ];
 
-    const maxValue = Math.max(
-      1,
-      ...chartData.flatMap(point => [point.sales, point.expenses])
-    );
+    const allValues = chartData
+      .flatMap(point => fields.map(item => point[item.field]))
+      .filter(Number.isFinite);
 
-    const left = 48;
+    const minValue = Math.min(0, ...allValues);
+    const maxValue = Math.max(1, ...allValues);
+    const valueRange = Math.max(1, maxValue - minValue);
+
+    const left = 70;
     const right = 704;
     const top = 22;
-    const bottom = 210;
+    const bottom = 207;
     const width = right - left;
     const height = bottom - top;
     const step = width / Math.max(chartData.length - 1, 1);
@@ -2865,73 +2927,35 @@ async function loadBusinessIntelligence() {
       return element;
     };
 
-    const defs = makeSvgElement("defs");
+    const formatAxisValue = value => {
+      const absolute = Math.abs(value);
+      const compact = absolute >= 1000000
+        ? `${(value / 1000000).toFixed(1)}M`
+        : absolute >= 1000
+          ? `${(value / 1000).toFixed(0)}k`
+          : `${Math.round(value)}`;
 
-    const salesGradient = makeSvgElement("linearGradient", {
-      id: "duka-sales-line-gradient",
-      x1: "0",
-      y1: "0",
-      x2: "1",
-      y2: "0"
+      return compact;
+    };
+
+    const getCoordinates = field => chartData.map((point, index) => {
+      const value = point[field];
+
+      if (!Number.isFinite(value)) return null;
+
+      return {
+        x: chartData.length === 1
+          ? (left + right) / 2
+          : left + step * index,
+        y: bottom - ((value - minValue) / valueRange) * height,
+        value,
+        key: point.key
+      };
     });
-    salesGradient.append(
-      makeSvgElement("stop", { offset: "0%", "stop-color": "#00A879" }),
-      makeSvgElement("stop", { offset: "100%", "stop-color": "#42F5B5" })
-    );
 
-    const expenseGradient = makeSvgElement("linearGradient", {
-      id: "duka-expense-line-gradient",
-      x1: "0",
-      y1: "0",
-      x2: "1",
-      y2: "0"
-    });
-    expenseGradient.append(
-      makeSvgElement("stop", { offset: "0%", "stop-color": "#D99755" }),
-      makeSvgElement("stop", { offset: "100%", "stop-color": "#FFD18A" })
-    );
-
-    const glow = makeSvgElement("filter", {
-      id: "duka-chart-glow",
-      x: "-40%",
-      y: "-40%",
-      width: "180%",
-      height: "180%"
-    });
-    glow.appendChild(makeSvgElement("feGaussianBlur", {
-      stdDeviation: "3",
-      result: "blur"
-    }));
-
-    defs.append(salesGradient, expenseGradient, glow);
-    svg.appendChild(defs);
-
-    // Subtle horizontal guides.
-    for (let i = 0; i <= 4; i++) {
-      const y = top + height * i / 4;
-      svg.appendChild(makeSvgElement("line", {
-        x1: left,
-        x2: right,
-        y1: y,
-        y2: y,
-        stroke: "#294238",
-        "stroke-opacity": "0.65",
-        "stroke-dasharray": "3 6"
-      }));
-    }
-
-    const getCoordinates = field => chartData.map((point, index) => ({
-      x: chartData.length === 1
-        ? (left + right) / 2
-        : left + step * index,
-      y: bottom - (point[field] / maxValue) * height,
-      value: point[field],
-      key: point.key
-    }));
-
-    // Smooth cubic curves through the actual daily/monthly totals.
     const smoothPath = points => {
       if (!points.length) return "";
+
       if (points.length === 1) {
         return `M ${points[0].x} ${points[0].y}`;
       }
@@ -2949,64 +2973,121 @@ async function loadBusinessIntelligence() {
       return path;
     };
 
-    const series = [
-      {
-        field: "sales",
-        color: "url(#duka-sales-line-gradient)",
-        glowColor: "#20E7A6",
-        points: getCoordinates("sales")
-      },
-      {
-        field: "expenses",
-        color: "url(#duka-expense-line-gradient)",
-        glowColor: "#F0B66F",
-        points: getCoordinates("expenses")
-      }
-    ];
+    const svg = makeSvgElement("svg", {
+      viewBox: "0 0 720 270",
+      role: "img",
+      "aria-label": "Interactive sales, product costs, operating expenses and profit trend",
+      preserveAspectRatio: "xMidYMid meet"
+    });
 
-    series.forEach(item => {
-      const pathData = smoothPath(item.points);
+    // Financial scale and horizontal guides.
+    for (let i = 0; i <= 4; i++) {
+      const value = maxValue - valueRange * i / 4;
+      const y = top + height * i / 4;
 
-      // Soft glow behind the main line.
-      svg.appendChild(makeSvgElement("path", {
-        d: pathData,
-        fill: "none",
-        stroke: item.glowColor,
-        "stroke-width": "8",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        opacity: "0.18",
-        filter: "url(#duka-chart-glow)"
+      svg.appendChild(makeSvgElement("line", {
+        x1: left,
+        x2: right,
+        y1: y,
+        y2: y,
+        stroke: "#294238",
+        "stroke-opacity": "0.65",
+        "stroke-dasharray": "3 6"
       }));
 
-      svg.appendChild(makeSvgElement("path", {
-        d: pathData,
-        fill: "none",
-        stroke: item.color,
-        "stroke-width": "3.5",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round"
-      }));
+      const axisLabel = makeSvgElement("text", {
+        x: left - 10,
+        y: y + 4,
+        "text-anchor": "end",
+        fill: "#A5BDB1",
+        "font-size": "10"
+      });
 
-      item.points.forEach(point => {
+      axisLabel.textContent = formatAxisValue(value);
+      svg.appendChild(axisLabel);
+    }
+
+    // Make zero clear when profit is negative.
+    if (minValue < 0) {
+      const zeroY = bottom - ((0 - minValue) / valueRange) * height;
+
+      svg.appendChild(makeSvgElement("line", {
+        x1: left,
+        x2: right,
+        y1: zeroY,
+        y2: zeroY,
+        stroke: "#CBD5E1",
+        "stroke-opacity": "0.55",
+        "stroke-width": "1.2"
+      }));
+    }
+
+    // Four financial series; missing-cost periods create visible gaps.
+    fields.forEach(item => {
+      const points = getCoordinates(item.field);
+      const validSegments = [];
+      let currentSegment = [];
+
+      points.forEach(point => {
+        if (point) {
+          currentSegment.push(point);
+        } else if (currentSegment.length) {
+          validSegments.push(currentSegment);
+          currentSegment = [];
+        }
+      });
+
+      if (currentSegment.length) validSegments.push(currentSegment);
+
+      validSegments.forEach(segment => {
+        svg.appendChild(makeSvgElement("path", {
+          d: smoothPath(segment),
+          fill: "none",
+          stroke: item.color,
+          "stroke-width": item.field === "profit" ? "3.5" : "2.8",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          "vector-effect": "non-scaling-stroke"
+        }));
+      });
+
+      points.filter(Boolean).forEach(point => {
         const marker = makeSvgElement("circle", {
           cx: point.x,
           cy: point.y,
-          r: "3.5",
+          r: "4",
           fill: "#0A1913",
-          stroke: item.glowColor,
-          "stroke-width": "2"
+          stroke: item.color,
+          "stroke-width": "2.2",
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${bucketLabel(point.key)}, ${item.label}: ${money(point.value)}`
         });
 
         const title = makeSvgElement("title");
         title.textContent =
-          `${bucketLabel(point.key)} — ${item.field}: ${money(point.value)}`;
+          `${bucketLabel(point.key)} — ${item.label}: ${money(point.value)}`;
+
         marker.appendChild(title);
+
+        const showPoint = () => {
+          detail.textContent =
+            `${bucketLabel(point.key)} · ${item.label}: ${money(point.value)}`;
+        };
+
+        marker.addEventListener("click", showPoint);
+        marker.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showPoint();
+          }
+        });
+
         svg.appendChild(marker);
       });
     });
 
-    // Keep the original first, middle and last date labels.
+    // Keep date labels readable on mobile.
     [0, Math.floor((chartData.length - 1) / 2), chartData.length - 1]
       .filter((value, index, array) => array.indexOf(value) === index)
       .forEach(index => {
@@ -3014,7 +3095,7 @@ async function loadBusinessIntelligence() {
           x: chartData.length === 1
             ? (left + right) / 2
             : left + step * index,
-          y: "242",
+          y: "239",
           "text-anchor": "middle",
           fill: "#A5BDB1",
           "font-size": "11"
@@ -3024,12 +3105,24 @@ async function loadBusinessIntelligence() {
         svg.appendChild(label);
       });
 
-    chart.replaceChildren(svg);
+    const detail = document.createElement("div");
+    detail.className = "analytics-chart-detail";
+    detail.setAttribute("aria-live", "polite");
+    const incompletePeriods = chartData.filter(point => point.costIncomplete).length;
+
+    detail.textContent = incompletePeriods
+      ? "Tap any available point for its exact KES value. COGS and profit are omitted where product costs are incomplete."
+      : "Tap any point on the chart to view its exact KES value.";
+
+    chart.replaceChildren(svg, detail);
 
     if (caption) {
       caption.textContent = `${monthly
-        ? "Monthly sales and expenses"
-        : `Daily sales and expenses over ${selectedDays} days`} · ${sales.length} sales and ${expenses.length} expenses analysed`;
+        ? "Monthly financial performance"
+        : `Daily financial performance over ${selectedDays} days`} · ${sales.length} sales and ${expenses.length} expenses analysed` +
+        (incompletePeriods
+          ? ` · ${incompletePeriods} period${incompletePeriods === 1 ? "" : "s"} with incomplete product costs`
+          : " · Product cost records complete");
     }
 
     // Financial cost breakdown: positive cost categories only.
