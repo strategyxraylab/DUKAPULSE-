@@ -8128,3 +8128,43 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     content: none;
   }
 }
+
+/* ==========================================
+   INVENTORY INTELLIGENCE — TEXT VISIBILITY FIX
+   Midnight Emerald theme
+========================================== */
+
+#inventory-intelligence-view .ii-list-row {
+  border-top-color: rgba(32, 240, 174, 0.18);
+}
+
+#inventory-intelligence-view .ii-list-row strong {
+  color: #f2f7f3 !important;
+  font-size: 13px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+#inventory-intelligence-view .ii-list-row span {
+  color: #a9e8ce !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#inventory-intelligence-view .ii-empty {
+  color: #b7c8be !important;
+}
+
+@media (max-width: 480px) {
+  #inventory-intelligence-view .ii-list-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #inventory-intelligence-view .ii-list-row strong,
+  #inventory-intelligence-view .ii-list-row span {
+    width: 100%;
+    text-align: left;
+  }
+}
