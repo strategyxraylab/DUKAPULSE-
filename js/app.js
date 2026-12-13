@@ -3144,7 +3144,16 @@ async function loadBusinessIntelligence() {
 
       const center = document.createElement("div");
       center.className = "financial-donut-center";
-      center.textContent = money(totalCosts);
+
+      const centerLabel = document.createElement("span");
+      centerLabel.className = "financial-donut-center-label";
+      centerLabel.textContent = "TOTAL COSTS";
+
+      const centerTotal = document.createElement("strong");
+      centerTotal.className = "financial-donut-center-total";
+      centerTotal.textContent = money(totalCosts);
+
+      center.append(centerLabel, centerTotal);
       donut.appendChild(center);
       breakdown.appendChild(donut);
 
@@ -3206,13 +3215,16 @@ async function loadBusinessIntelligence() {
         if (metric.previous > 0) {
           const change = (metric.current - metric.previous) /
             metric.previous * 100;
-          value.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
+          const direction = change > 0 ? "↑ " :
+            change < 0 ? "↓ " : "→ ";
+          value.textContent =
+            `${direction}${change > 0 ? "+" : ""}${change.toFixed(1)}%`;
           value.className = change > 0 ? "growth-up" :
             change < 0 ? "growth-down" : "growth-neutral";
         } else if (metric.current > 0) {
           value.textContent = metric.label === "Sales change"
-            ? "New sales"
-            : "New expenses";
+            ? "↗ New sales"
+            : "↗ New expenses";
           value.className = "growth-up";
         } else {
           value.textContent = "No activity";
@@ -3274,7 +3286,11 @@ async function loadBusinessIntelligence() {
         name.textContent = product.name;
 
         const quantity = document.createElement("strong");
-        quantity.textContent = `${product.quantity} units`;
+        const stockShare = totalStock > 0
+          ? product.quantity / totalStock * 100
+          : 0;
+        quantity.textContent =
+          `${product.quantity} units · ${stockShare.toFixed(1)}%`;
 
         heading.append(name, quantity);
 
