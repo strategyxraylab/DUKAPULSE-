@@ -230,7 +230,7 @@ function showDashboard(user) {
       currentBusinessRecord = business;
       nameElement.textContent = business.business_name;
       statusElement.textContent =
-        "Your business records are connected.";
+        "Manage your business with clarity and confidence.";
       loadProducts();
       loadDashboardAnalytics();
     })
