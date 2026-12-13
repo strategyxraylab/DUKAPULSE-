@@ -212,6 +212,7 @@
     <nav class="dashboard-nav" aria-label="Business navigation">
       <button class="nav-link active" type="button" data-section="dashboard-home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Overview</span></button>
       <button class="nav-link" type="button" data-section="inventory-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg><span>Inventory</span></button>
+      <button class="nav-link" type="button" data-section="inventory-intelligence-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="M7 15v-3m5 3V7m5 8v-6"/></svg><span>Intelligence</span></button>
       <button class="nav-link" type="button" data-section="sales-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l3 12h12l3-9H5"/></svg><span>Sales</span></button>
       <button class="nav-link" type="button" data-section="sales-history-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Sales History</span></button>
       <button class="nav-link" type="button" data-section="expenses-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Expenses</span></button>
@@ -503,6 +504,98 @@
         </div>
       </section>
 
+
+      <section id="inventory-intelligence-view" class="workspace-section hidden">
+        <div class="section-heading ii-heading">
+          <div>
+            <span class="eyebrow green">INVENTORY PERFORMANCE</span>
+            <h1>Inventory Intelligence</h1>
+            <p>Understand your stock, product movement and recorded profitability.</p>
+          </div>
+          <button id="inventory-intelligence-refresh" class="primary-button" type="button">↻ Refresh data</button>
+        </div>
+
+        <p id="inventory-intelligence-status" class="ii-status" aria-live="polite">Your inventory insights will appear here.</p>
+
+        <div class="ii-metrics">
+          <article class="ii-metric"><span>Total products</span><strong id="ii-total-products">—</strong><small>Registered products</small></article>
+          <article class="ii-metric"><span>Stock units</span><strong id="ii-total-units">—</strong><small>Current available quantity</small></article>
+          <article class="ii-metric"><span>Stock buying value</span><strong id="ii-stock-cost">—</strong><small>Quantity × current cost price</small></article>
+          <article class="ii-metric"><span>Potential sales value</span><strong id="ii-stock-potential">—</strong><small>Quantity × current selling price</small></article>
+          <article class="ii-metric ii-warning"><span>Low stock</span><strong id="ii-low-stock">—</strong><small>At or below stock threshold</small></article>
+          <article class="ii-metric ii-danger"><span>Out of stock</span><strong id="ii-out-stock">—</strong><small>Zero or negative quantity</small></article>
+        </div>
+
+        <section class="ii-panel">
+          <div class="ii-panel-heading">
+            <div><span class="eyebrow green">STOCK HEALTH</span><h2>Stock distribution</h2></div>
+            <span id="ii-health-total">— products</span>
+          </div>
+          <div class="ii-health-bar" aria-label="Stock health distribution">
+            <span id="ii-health-healthy"></span><span id="ii-health-low"></span><span id="ii-health-out"></span>
+          </div>
+          <div class="ii-health-legend">
+            <span><i class="ii-dot healthy"></i>Healthy <strong id="ii-healthy-count">—</strong></span>
+            <span><i class="ii-dot low"></i>Low stock <strong id="ii-low-count">—</strong></span>
+            <span><i class="ii-dot out"></i>Out of stock <strong id="ii-out-count">—</strong></span>
+          </div>
+        </section>
+
+        <section class="ii-panel">
+          <div class="ii-panel-heading">
+            <div><span class="eyebrow green">PRODUCT CATALOGUE</span><h2>Product performance</h2></div>
+            <span id="ii-product-count">Loading products…</span>
+          </div>
+          <div class="ii-filters">
+            <input id="ii-search" type="search" placeholder="Search product name or SKU…" aria-label="Search product name or SKU">
+            <select id="ii-category" aria-label="Filter by category"><option value="">All categories</option></select>
+            <select id="ii-status-filter" aria-label="Filter by stock status">
+              <option value="">All stock statuses</option>
+              <option value="healthy">Healthy</option>
+              <option value="low">Low stock</option>
+              <option value="out">Out of stock</option>
+            </select>
+            <button id="ii-clear-filters" class="logout-button" type="button">Clear filters</button>
+          </div>
+          <div class="table-wrap ii-table-wrap">
+            <table class="inventory-table ii-table">
+              <thead><tr>
+                <th>Product / SKU</th><th>Category</th><th>In stock</th><th>Units sold</th>
+                <th>Buying price</th><th>Selling price</th><th>Stock value</th><th>Historical profit</th><th>Status</th>
+              </tr></thead>
+              <tbody id="ii-products-body"><tr><td colspan="9" class="table-empty">Loading your products…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="ii-note">Historical profit is calculated from recorded sale-item prices and costs. Missing historical cost records are not estimated using today's buying price.</p>
+        </section>
+
+        <div class="ii-insight-grid">
+          <section class="ii-panel">
+            <span class="eyebrow green">TOP PERFORMERS</span>
+            <h2>Best-selling products</h2>
+            <p class="ii-description">Ranked by recorded units sold.</p>
+            <div id="ii-best-sellers" class="ii-list"><p class="ii-empty">Waiting for records…</p></div>
+          </section>
+          <section class="ii-panel">
+            <span class="eyebrow green">MOVEMENT WATCH</span>
+            <h2>Slow-moving products</h2>
+            <p class="ii-description">Products with sales, ranked by the fewest units sold in the last 30 days.</p>
+            <div id="ii-slow-movers" class="ii-list"><p class="ii-empty">Waiting for records…</p></div>
+          </section>
+          <section class="ii-panel">
+            <span class="eyebrow green">STOCK ATTENTION</span>
+            <h2>Products needing attention</h2>
+            <p class="ii-description">Out-of-stock and low-stock products.</p>
+            <div id="ii-stock-attention" class="ii-list"><p class="ii-empty">Waiting for records…</p></div>
+          </section>
+          <section class="ii-panel">
+            <span class="eyebrow green">SALES COVERAGE</span>
+            <h2>No sales recorded</h2>
+            <p class="ii-description">Products without matching recorded sale items.</p>
+            <div id="ii-no-sales" class="ii-list"><p class="ii-empty">Waiting for records…</p></div>
+          </section>
+        </div>
+      </section>
 
       <section id="sales-view" class="workspace-section hidden">
         <div class="section-heading">

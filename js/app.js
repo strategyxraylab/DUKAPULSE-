@@ -302,6 +302,7 @@ function showWorkspaceSection(sectionId) {
   });
 
   if (sectionId === "inventory-view") loadProducts();
+  if (sectionId === "inventory-intelligence-view") loadInventoryIntelligence();
   if (sectionId === "sales-view") loadSalesWorkspace();
   if (sectionId === "sales-history-view") loadFullSalesHistory();
   if (sectionId === "expenses-view") loadExpenses();
@@ -4716,3 +4717,344 @@ document.getElementById("debt-payment-form").addEventListener("submit", async ev
     }).observe(lowStockList, { childList: true, subtree: true });
   }
 })();
+
+
+// ============================================================
+// DUKAPULSE — INVENTORY INTELLIGENCE
+// Separate read-only analytics view; no existing metrics changed.
+// ============================================================
+
+let iiProducts = [];
+let iiEventsBound = false;
+let iiLoading = false;
+
+function iiNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function iiText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+function iiStatus(product) {
+  const quantity = iiNumber(product.quantity);
+  const threshold = iiNumber(product.low_stock_threshold);
+  if (quantity <= 0) return "out";
+  if (quantity <= threshold) return "low";
+  return "healthy";
+}
+
+function iiElement(tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (value !== undefined && value !== null) element.textContent = String(value);
+  return element;
+}
+
+function iiRenderList(id, products, detail) {
+  const container = document.getElementById(id);
+  if (!container) return;
+  container.replaceChildren();
+
+  if (!products.length) {
+    container.appendChild(iiElement("p", "ii-empty", "No matching records."));
+    return;
+  }
+
+  products.forEach(product => {
+    const row = iiElement("div", "ii-list-row");
+    const name = iiElement("strong", "", product.product_name || "Unnamed product");
+    const sub = iiElement("span", "", detail(product));
+    row.append(name, sub);
+    container.appendChild(row);
+  });
+}
+
+function iiRenderProducts() {
+  const body = document.getElementById("ii-products-body");
+  if (!body) return;
+
+  const search = (document.getElementById("ii-search")?.value || "").trim().toLowerCase();
+  const category = document.getElementById("ii-category")?.value || "";
+  const status = document.getElementById("ii-status-filter")?.value || "";
+
+  const filtered = iiProducts.filter(product => {
+    const name = String(product.product_name || "").toLowerCase();
+    const sku = String(product.sku || "").toLowerCase();
+    const productCategory = String(product.category || "Uncategorised");
+    return (!search || name.includes(search) || sku.includes(search)) &&
+      (!category || productCategory === category) &&
+      (!status || iiStatus(product) === status);
+  });
+
+  iiText("ii-product-count", `${filtered.length} of ${iiProducts.length} products`);
+  body.replaceChildren();
+
+  if (!filtered.length) {
+    const row = document.createElement("tr");
+    const cell = iiElement("td", "table-empty", "No products match these filters.");
+    cell.colSpan = 9;
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  filtered.forEach(product => {
+    const row = document.createElement("tr");
+    const statusValue = iiStatus(product);
+    const nameCell = document.createElement("td");
+    nameCell.appendChild(iiElement("strong", "", product.product_name || "Unnamed product"));
+    nameCell.appendChild(iiElement("small", "ii-sku", product.sku || "No SKU"));
+    row.appendChild(nameCell);
+
+    const values = [
+      product.category || "Uncategorised",
+      iiNumber(product.quantity).toLocaleString("en-KE"),
+      iiNumber(product.ii_units_sold).toLocaleString("en-KE"),
+      formatKES(product.cost_price),
+      formatKES(product.selling_price),
+      formatKES(iiNumber(product.quantity) * iiNumber(product.cost_price))
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const profitCell = document.createElement("td");
+    if (!product.ii_units_sold) {
+      profitCell.textContent = "No sales";
+    } else if (!product.ii_cost_complete) {
+      profitCell.textContent = "Incomplete cost data";
+    } else {
+      profitCell.textContent = formatKES(product.ii_profit);
+      profitCell.className = product.ii_profit >= 0 ? "ii-profit-positive" : "ii-profit-negative";
+    }
+    row.appendChild(profitCell);
+
+    const statusCell = document.createElement("td");
+    const statusBadge = iiElement(
+      "span",
+      `ii-status-badge ${statusValue}`,
+      statusValue === "out" ? "Out of stock" :
+        statusValue === "low" ? "Low stock" : "Healthy"
+    );
+    statusCell.appendChild(statusBadge);
+    row.appendChild(statusCell);
+    body.appendChild(row);
+  });
+}
+
+function iiBindEvents() {
+  if (iiEventsBound) return;
+  iiEventsBound = true;
+
+  ["ii-search", "ii-category", "ii-status-filter"].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener(id === "ii-search" ? "input" : "change", iiRenderProducts);
+    }
+  });
+
+  document.getElementById("ii-clear-filters")?.addEventListener("click", () => {
+    document.getElementById("ii-search").value = "";
+    document.getElementById("ii-category").value = "";
+    document.getElementById("ii-status-filter").value = "";
+    iiRenderProducts();
+  });
+
+  document.getElementById("inventory-intelligence-refresh")?.addEventListener("click", () => {
+    loadInventoryIntelligence(true);
+  });
+}
+
+async function loadInventoryIntelligence(forceRefresh = false) {
+  if (iiLoading) return;
+  if (!currentBusinessRecord?.id || !supabaseClient) {
+    iiText("inventory-intelligence-status", "Your business account is not ready. Please try again.");
+    return;
+  }
+
+  iiBindEvents();
+  if (!navigator.onLine) {
+    iiText("inventory-intelligence-status", "You're currently offline. Connect to the internet to load the latest records.");
+    return;
+  }
+
+  iiLoading = true;
+  iiText("inventory-intelligence-status", "Loading your business inventory and sales records…");
+
+  const body = document.getElementById("ii-products-body");
+  if (body) {
+    body.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = iiElement("td", "table-empty", "Loading your records…");
+    cell.colSpan = 9;
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+
+  try {
+    const businessId = currentBusinessRecord.id;
+
+    const [products, sales] = await Promise.all([
+      fetchAllRows(() => supabaseClient
+        .from("products")
+        .select("id, product_name, category, sku, cost_price, selling_price, quantity, low_stock_threshold")
+        .eq("business_id", businessId)
+        .order("product_name", { ascending: true })),
+      fetchAllRows(() => supabaseClient
+        .from("sales")
+        .select("id, sold_at")
+        .eq("business_id", businessId))
+    ]);
+
+    const saleIds = sales.map(sale => sale.id).filter(Boolean);
+    const recentCutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+    const saleDates = new Map(sales.map(sale => [
+      String(sale.id), new Date(sale.sold_at).getTime()
+    ]));
+    const saleItems = await fetchSaleItemsInBatches(
+      saleIds,
+      "id, sale_id, product_id, product_name, quantity, unit_selling_price, unit_cost_price, line_total"
+    );
+
+    const byId = new Map();
+    const byName = new Map();
+
+    products.forEach(product => {
+      const record = {
+        ...product,
+        ii_units_sold: 0,
+        ii_recent_units_sold: 0,
+        ii_revenue: 0,
+        ii_cost: 0,
+        ii_profit: 0,
+        ii_cost_complete: true
+      };
+      byId.set(String(product.id), record);
+      const key = String(product.product_name || "").trim().toLowerCase();
+      if (key) {
+        if (!byName.has(key)) byName.set(key, []);
+        byName.get(key).push(record);
+      }
+    });
+
+    saleItems.forEach(item => {
+      let product = item.product_id ? byId.get(String(item.product_id)) : null;
+
+      // Name fallback is used only when the name uniquely identifies a product.
+      if (!product && item.product_name) {
+        const matches = byName.get(String(item.product_name).trim().toLowerCase()) || [];
+        if (matches.length === 1) product = matches[0];
+      }
+      if (!product) return;
+
+      const quantity = iiNumber(item.quantity);
+      const revenue = item.line_total !== null && item.line_total !== undefined
+        ? iiNumber(item.line_total)
+        : quantity * iiNumber(item.unit_selling_price);
+
+      product.ii_units_sold += quantity;
+      const soldAt = saleDates.get(String(item.sale_id));
+      if (Number.isFinite(soldAt) && soldAt >= recentCutoff) {
+        product.ii_recent_units_sold += quantity;
+      }
+      product.ii_revenue += revenue;
+
+      if (item.unit_cost_price === null || item.unit_cost_price === undefined ||
+          item.unit_cost_price === "") {
+        product.ii_cost_complete = false;
+      } else {
+        product.ii_cost += quantity * iiNumber(item.unit_cost_price);
+      }
+    });
+
+    products.forEach(product => {
+      const record = byId.get(String(product.id));
+      record.ii_profit = record.ii_revenue - record.ii_cost;
+    });
+
+    iiProducts = Array.from(byId.values());
+
+    const totalProducts = iiProducts.length;
+    const totalUnits = iiProducts.reduce((sum, p) => sum + iiNumber(p.quantity), 0);
+    const stockCost = iiProducts.reduce((sum, p) =>
+      sum + iiNumber(p.quantity) * iiNumber(p.cost_price), 0);
+    const potential = iiProducts.reduce((sum, p) =>
+      sum + iiNumber(p.quantity) * iiNumber(p.selling_price), 0);
+
+    const healthy = iiProducts.filter(p => iiStatus(p) === "healthy").length;
+    const low = iiProducts.filter(p => iiStatus(p) === "low").length;
+    const out = iiProducts.filter(p => iiStatus(p) === "out").length;
+
+    iiText("ii-total-products", totalProducts.toLocaleString("en-KE"));
+    iiText("ii-total-units", totalUnits.toLocaleString("en-KE"));
+    iiText("ii-stock-cost", formatKES(stockCost));
+    iiText("ii-stock-potential", formatKES(potential));
+    iiText("ii-low-stock", low.toLocaleString("en-KE"));
+    iiText("ii-out-stock", out.toLocaleString("en-KE"));
+
+    iiText("ii-health-total", `${totalProducts} products`);
+    iiText("ii-healthy-count", healthy.toLocaleString("en-KE"));
+    iiText("ii-low-count", low.toLocaleString("en-KE"));
+    iiText("ii-out-count", out.toLocaleString("en-KE"));
+
+    const denominator = totalProducts || 1;
+    document.getElementById("ii-health-healthy").style.width = `${healthy / denominator * 100}%`;
+    document.getElementById("ii-health-low").style.width = `${low / denominator * 100}%`;
+    document.getElementById("ii-health-out").style.width = `${out / denominator * 100}%`;
+
+    const categorySelect = document.getElementById("ii-category");
+    const previousCategory = categorySelect.value;
+    const categories = [...new Set(iiProducts.map(p =>
+      String(p.category || "Uncategorised")
+    ))].sort((a, b) => a.localeCompare(b));
+
+    categorySelect.replaceChildren();
+    categorySelect.appendChild(new Option("All categories", ""));
+    categories.forEach(category => categorySelect.appendChild(new Option(category, category)));
+    if (categories.includes(previousCategory)) categorySelect.value = previousCategory;
+
+    const best = iiProducts.filter(p => p.ii_units_sold > 0)
+      .sort((a, b) => b.ii_units_sold - a.ii_units_sold).slice(0, 5);
+    const slow = iiProducts.filter(p => p.ii_units_sold > 0)
+      .sort((a, b) => a.ii_recent_units_sold - b.ii_recent_units_sold)
+      .slice(0, 5);
+    const attention = iiProducts.filter(p => iiStatus(p) !== "healthy")
+      .sort((a, b) => (iiStatus(a) === "out" ? -1 : 1) -
+        (iiStatus(b) === "out" ? -1 : 1)).slice(0, 8);
+    const noSales = iiProducts.filter(p => p.ii_units_sold === 0).slice(0, 8);
+
+    iiRenderList("ii-best-sellers", best, p => `${p.ii_units_sold.toLocaleString("en-KE")} units sold`);
+    iiRenderList("ii-slow-movers", slow, p => `${p.ii_recent_units_sold.toLocaleString("en-KE")} units in the last 30 days`);
+    iiRenderList("ii-stock-attention", attention, p =>
+      iiStatus(p) === "out" ? "Out of stock" : `${iiNumber(p.quantity)} remaining · Low stock`);
+    iiRenderList("ii-no-sales", noSales, p => `${iiNumber(p.quantity)} units currently in stock`);
+
+    iiRenderProducts();
+    iiText(
+      "inventory-intelligence-status",
+      `Updated from ${totalProducts.toLocaleString("en-KE")} products and ${saleItems.length.toLocaleString("en-KE")} recorded sale items.`
+    );
+  } catch (error) {
+    console.error("Inventory Intelligence load failed:", error);
+    iiText(
+      "inventory-intelligence-status",
+      "We couldn't load your inventory insights. Check your connection and try refreshing."
+    );
+    if (body) {
+      body.replaceChildren();
+      const row = document.createElement("tr");
+      const cell = iiElement("td", "table-empty", "Your records could not be loaded. Please refresh and try again.");
+      cell.colSpan = 9;
+      row.appendChild(cell);
+      body.appendChild(row);
+    }
+  } finally {
+    iiLoading = false;
+  }
+}
