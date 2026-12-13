@@ -4805,9 +4805,19 @@ function iiRenderProducts() {
     const row = document.createElement("tr");
     const statusValue = iiStatus(product);
     const nameCell = document.createElement("td");
+    nameCell.dataset.label = "Product / SKU";
     nameCell.appendChild(iiElement("strong", "", product.product_name || "Unnamed product"));
     nameCell.appendChild(iiElement("small", "ii-sku", product.sku || "No SKU"));
     row.appendChild(nameCell);
+
+    const labels = [
+      "Category",
+      "In stock",
+      "Units sold",
+      "Buying price",
+      "Selling price",
+      "Stock value"
+    ];
 
     const values = [
       product.category || "Uncategorised",
@@ -4818,13 +4828,15 @@ function iiRenderProducts() {
       formatKES(iiNumber(product.quantity) * iiNumber(product.cost_price))
     ];
 
-    values.forEach(value => {
+    values.forEach((value, index) => {
       const cell = document.createElement("td");
+      cell.dataset.label = labels[index];
       cell.textContent = value;
       row.appendChild(cell);
     });
 
     const profitCell = document.createElement("td");
+    profitCell.dataset.label = "Historical profit";
     if (!product.ii_units_sold) {
       profitCell.textContent = "No sales";
     } else if (!product.ii_cost_complete) {
@@ -4836,6 +4848,7 @@ function iiRenderProducts() {
     row.appendChild(profitCell);
 
     const statusCell = document.createElement("td");
+    statusCell.dataset.label = "Stock status";
     const statusBadge = iiElement(
       "span",
       `ii-status-badge ${statusValue}`,

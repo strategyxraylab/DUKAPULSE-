@@ -7959,3 +7959,172 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     text-align: left;
   }
 }
+
+
+
+/* ==========================================
+   MIDNIGHT EMERALD PRESENTATION REFINEMENT
+   Inventory Intelligence only
+========================================== */
+
+#inventory-intelligence-view .ii-metric,
+#inventory-intelligence-view .ii-panel {
+  background: linear-gradient(145deg, #17271f, #101b15);
+  border: 1px solid rgba(32, 240, 174, 0.16);
+  color: #edf5ef;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+#inventory-intelligence-view .ii-metric {
+  border-top: 2px solid rgba(32, 240, 174, 0.55);
+}
+
+#inventory-intelligence-view .ii-metric strong,
+#inventory-intelligence-view .ii-panel h3,
+#inventory-intelligence-view .ii-panel h4 {
+  color: #f2f7f3;
+}
+
+#inventory-intelligence-view .ii-metric small,
+#inventory-intelligence-view .ii-panel small,
+#inventory-intelligence-view .ii-sku {
+  color: #a3b8aa;
+}
+
+#inventory-intelligence-view .ii-panel p {
+  color: inherit;
+}
+
+#inventory-intelligence-view .ii-table-wrap {
+  border: 1px solid rgba(32, 240, 174, 0.14);
+  border-radius: 14px;
+  overflow-x: auto;
+  background: #111d16;
+}
+
+#inventory-intelligence-view .ii-table {
+  background: #111d16;
+  color: #eaf3ec;
+}
+
+#inventory-intelligence-view .ii-table th {
+  background: #1a2b21;
+  color: #c7d9cd;
+  border-color: #304438;
+}
+
+#inventory-intelligence-view .ii-table td {
+  color: #e3eee6;
+  border-color: #293b30;
+}
+
+#inventory-intelligence-view .ii-table tbody tr:hover {
+  background: rgba(32, 240, 174, 0.045);
+}
+
+#inventory-intelligence-view .ii-profit-positive {
+  color: #20f0ae;
+}
+
+#inventory-intelligence-view .ii-profit-negative {
+  color: #ff8585;
+}
+
+#inventory-intelligence-view input,
+#inventory-intelligence-view select {
+  background: #14231a;
+  color: #edf5ef;
+  border-color: #354b3d;
+}
+
+#inventory-intelligence-view input::placeholder {
+  color: #91a497;
+}
+
+#inventory-intelligence-view .ii-table .table-empty {
+  color: #a3b8aa;
+}
+
+@media (max-width: 640px) {
+  #inventory-intelligence-view .ii-table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  #inventory-intelligence-view .ii-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  #inventory-intelligence-view .ii-table thead {
+    display: none;
+  }
+
+  #inventory-intelligence-view .ii-table tbody {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+  }
+
+  #inventory-intelligence-view .ii-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+    padding: 10px 13px;
+    border: 1px solid rgba(32, 240, 174, 0.19);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #17271f, #101b15);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+
+  #inventory-intelligence-view .ii-table tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 2px;
+    border: 0;
+    border-bottom: 1px solid rgba(163, 184, 170, 0.12);
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td::before {
+    content: attr(data-label);
+    color: #9db5a5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td:first-child {
+    grid-column: 1 / -1;
+    padding-top: 7px;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td:first-child strong {
+    color: #f2f7f3;
+    font-size: 15px;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td.table-empty {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 18px 8px;
+    text-align: center;
+  }
+
+  #inventory-intelligence-view .ii-table tbody td.table-empty::before {
+    content: none;
+  }
+}
