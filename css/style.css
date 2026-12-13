@@ -8168,3 +8168,16 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
     text-align: left;
   }
 }
+
+/* PREMIUM BUSINESS NAME — UPPERCASE */
+#dashboard-home .dashboard-welcome h1 #dashboard-business-name {
+  display: inline-block;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.08em;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: #20f0ae;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
