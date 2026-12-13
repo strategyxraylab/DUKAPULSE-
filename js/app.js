@@ -190,7 +190,23 @@ async function getBusinessRecord(user) {
   }
 }
 
+function updateDashboardGreeting() {
+  const greetingElement = document.getElementById("dashboard-greeting");
+  if (!greetingElement) return;
+
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    greetingElement.textContent = "Good morning!";
+  } else if (hour >= 12 && hour < 17) {
+    greetingElement.textContent = "Good afternoon!";
+  } else {
+    greetingElement.textContent = "Good evening!";
+  }
+}
+
 function showDashboard(user) {
+  updateDashboardGreeting();
   const authLayout = document.querySelector(".auth-layout");
   const dashboard = document.getElementById("dashboard-view");
   const nameElement = document.getElementById("dashboard-business-name");

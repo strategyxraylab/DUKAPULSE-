@@ -7653,3 +7653,14 @@ body.dark-theme .settings-drawer-panel .settings-accordion-trigger[aria-expanded
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+
+/* Dynamic time-based dashboard greeting */
+#dashboard-view .dashboard-welcome .dashboard-greeting {
+  margin: 0 0 10px;
+  color: #26e7ad;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 800;
+  letter-spacing: .2px;
+}
