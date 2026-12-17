@@ -2793,9 +2793,37 @@ async function loadBusinessIntelligence() {
       (total, item) => total + itemCost(item), 0
     );
 
-    const grossProfit = revenue - cogs;
-    const operatingProfit = grossProfit - expenseTotal;
-    const profitMargin = revenue > 0 ? operatingProfit / revenue * 100 : null;
+    // Profit is reliable only when every sale has item records
+    // and every recorded item has a valid unit cost.
+    const representedCurrentSaleIds = new Set(
+      currentItems.map(item => item.sale_id)
+    );
+
+    const salesMissingItems = currentSales.filter(
+      sale => !representedCurrentSaleIds.has(sale.id)
+    );
+
+    const missingCostItems = currentItems.filter(item =>
+      item.unit_cost_price === null ||
+      item.unit_cost_price === undefined ||
+      String(item.unit_cost_price).trim() === "" ||
+      !Number.isFinite(Number(item.unit_cost_price)) ||
+      Number(item.unit_cost_price) < 0
+    );
+
+    const hasCompleteCostData =
+      currentSales.length > 0 &&
+      salesMissingItems.length === 0 &&
+      currentItems.length > 0 &&
+      missingCostItems.length === 0;
+
+    const grossProfit = hasCompleteCostData ? revenue - cogs : null;
+    const operatingProfit = hasCompleteCostData
+      ? grossProfit - expenseTotal
+      : null;
+    const profitMargin = hasCompleteCostData && revenue > 0
+      ? operatingProfit / revenue * 100
+      : null;
 
     const previousProfit =
       previousRevenue - previousCogs - previousExpenseTotal;
@@ -3270,7 +3298,9 @@ async function loadBusinessIntelligence() {
         : profitMargin >= 0 ? "growth-up" : "growth-down";
 
       const marginDetail = document.createElement("small");
-      marginDetail.textContent = `Operating result: ${money(operatingProfit)}`;
+      marginDetail.textContent = hasCompleteCostData
+        ? `Operating result: ${money(operatingProfit)}`
+        : "Operating result unavailable: verify all sale items and product costs.";
 
       margin.append(marginLabel, marginValue, marginDetail);
       growth.appendChild(margin);
@@ -3349,22 +3379,29 @@ async function loadBusinessIntelligence() {
     });
 
     // Never present incomplete historical costs as a reliable profit figure.
-    const missingCostItems = currentItems.filter(item =>
-      item.unit_cost_price === null ||
-      item.unit_cost_price === undefined ||
-      String(item.unit_cost_price).trim() === ""
-    );
-
-    const hasCompleteCostData =
-      currentItems.length > 0 && missingCostItems.length === 0;
-
     if (revenue > 0 && !hasCompleteCostData) {
+      const problems = [];
+
+      if (salesMissingItems.length > 0) {
+        problems.push(
+          `${salesMissingItems.length} of ${currentSales.length} sales have no matching sale-item records`
+        );
+      }
+
+      if (missingCostItems.length > 0) {
+        problems.push(
+          `${missingCostItems.length} of ${currentItems.length} sale items have missing or invalid unit costs`
+        );
+      }
+
+      if (currentItems.length === 0 && salesMissingItems.length === 0) {
+        problems.push("no sale-item cost records were found");
+      }
+
       insights.push({
         type: "warning",
-        title: "Profit calculation needs complete product costs",
-        message: currentItems.length === 0
-          ? `Revenue is ${money(revenue)}, but no sale-item cost records were found for this period. Add or verify product costs before relying on profit figures.`
-          : `${missingCostItems.length} of ${currentItems.length} sold product records have no recorded unit cost. Current revenue is ${money(revenue)}. Update the affected product costs and verify historical sale records before relying on profit figures.`
+        title: "Profit calculation needs complete records",
+        message: `Revenue is ${money(revenue)}, but profit cannot be verified because ${problems.join(" and ")}. Verify the affected historical sale records and product costs before relying on profit figures.`
       });
     } else if (revenue > 0) {
       if (operatingProfit < 0 && grossProfit < 0) {
