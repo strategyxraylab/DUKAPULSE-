@@ -8866,3 +8866,245 @@ body.dark-theme #dashboard-view #inventory-intelligence-view select {
 body.dark-theme #dashboard-view #inventory-intelligence-view input::placeholder {
   color: #8295aa;
 }
+
+/* =========================================================
+   DUKAPULSE MIDNIGHT NAVY — FINAL VISUAL REFINEMENT
+   Dark theme only. Existing functionality and light theme
+   remain unchanged.
+========================================================= */
+
+body.dark-theme #dashboard-view {
+  background: #091525;
+  color: #e7edf5;
+}
+
+body.dark-theme #dashboard-view .dashboard-header {
+  background: #0d1b2e;
+  border-bottom: 1px solid #263b53;
+  box-shadow: 0 5px 24px rgba(0, 0, 0, .18);
+}
+
+body.dark-theme #dashboard-view .dashboard-header .brand {
+  color: #f0f5fb;
+}
+
+body.dark-theme #dashboard-view .brand-icon {
+  background: linear-gradient(145deg, #173d52, #10283c);
+  color: #65d5ed;
+  border: 1px solid #315b70;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+}
+
+body.dark-theme #dashboard-view .dashboard-nav {
+  background: #101f33;
+  border: 1px solid #263b53;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+}
+
+body.dark-theme #dashboard-view .dashboard-nav .nav-link {
+  color: #b3c2d4;
+  transition: background .2s ease, color .2s ease;
+}
+
+body.dark-theme #dashboard-view .dashboard-nav .nav-link:hover {
+  background: #193149;
+  color: #eaf5ff;
+}
+
+body.dark-theme #dashboard-view .dashboard-nav .nav-link.active {
+  background: #15374a;
+  color: #8bdcf5;
+  box-shadow: inset 0 -2px 0 #38b8e4;
+}
+
+body.dark-theme #dashboard-view .dashboard-nav .nav-link.active .nav-icon,
+body.dark-theme #dashboard-view .dashboard-nav .nav-link:hover .nav-icon {
+  color: #55c9e9;
+}
+
+body.dark-theme #dashboard-view .dashboard-content {
+  color: #e7edf5;
+}
+
+body.dark-theme #dashboard-view .dashboard-welcome {
+  color: #e7edf5;
+}
+
+body.dark-theme #dashboard-view .dashboard-welcome h1 {
+  color: #f1f5fa;
+}
+
+body.dark-theme #dashboard-view .dashboard-welcome .eyebrow {
+  color: #65cde8;
+}
+
+body.dark-theme #dashboard-view .dashboard-card,
+body.dark-theme #dashboard-view .product-form,
+body.dark-theme #dashboard-view .inventory-panel,
+body.dark-theme #dashboard-view .sales-panel,
+body.dark-theme #dashboard-view .report-panel,
+body.dark-theme #dashboard-view .overview-panel,
+body.dark-theme #dashboard-view .analytics-chart-panel,
+body.dark-theme #dashboard-view .analytics-mini-panel,
+body.dark-theme #dashboard-view .advisor-card,
+body.dark-theme #dashboard-view .settings-card,
+body.dark-theme #dashboard-view .settings-profile-card {
+  background: #13243a;
+  color: #e7edf5;
+  border: 1px solid #293e56;
+  box-shadow: 0 9px 28px rgba(0, 0, 0, .16);
+}
+
+body.dark-theme #dashboard-view .dashboard-card strong {
+  color: #f0f6fc;
+}
+
+body.dark-theme #dashboard-view h1,
+body.dark-theme #dashboard-view h2,
+body.dark-theme #dashboard-view h3,
+body.dark-theme #dashboard-view h4 {
+  color: #eaf1f8;
+}
+
+body.dark-theme #dashboard-view p,
+body.dark-theme #dashboard-view small,
+body.dark-theme #dashboard-view .muted {
+  color: #a8b8ca;
+}
+
+body.dark-theme #dashboard-view input,
+body.dark-theme #dashboard-view select,
+body.dark-theme #dashboard-view textarea {
+  background: #0c1a2c;
+  color: #e7edf5;
+  border: 1px solid #354b63;
+}
+
+body.dark-theme #dashboard-view input::placeholder,
+body.dark-theme #dashboard-view textarea::placeholder {
+  color: #8498ad;
+}
+
+body.dark-theme #dashboard-view input:focus,
+body.dark-theme #dashboard-view select:focus,
+body.dark-theme #dashboard-view textarea:focus {
+  border-color: #38b8e4;
+  box-shadow: 0 0 0 3px rgba(56, 184, 228, .13);
+  outline: none;
+}
+
+body.dark-theme #dashboard-view button.primary-button,
+body.dark-theme #dashboard-view button#complete-sale,
+body.dark-theme #dashboard-view button#add-sale-item {
+  background: #087d61;
+  color: #ffffff;
+  border-color: #159b78;
+}
+
+body.dark-theme #dashboard-view button.primary-button:hover,
+body.dark-theme #dashboard-view button#complete-sale:hover,
+body.dark-theme #dashboard-view button#add-sale-item:hover {
+  background: #09916f;
+}
+
+body.dark-theme #dashboard-view .logout-button,
+body.dark-theme #dashboard-view .settings-menu-button {
+  background: #172b42;
+  color: #dce8f5;
+  border: 1px solid #354b63;
+}
+
+body.dark-theme #dashboard-view .table-wrap,
+body.dark-theme #dashboard-view .sales-cart-wrap {
+  background: #0d1b2d;
+  border-color: #293e56;
+}
+
+body.dark-theme #dashboard-view table thead th,
+body.dark-theme #dashboard-view .inventory-table th {
+  background: #1b3048;
+  color: #dce8f5;
+  border-color: #30465e;
+}
+
+body.dark-theme #dashboard-view table tbody td,
+body.dark-theme #dashboard-view .inventory-table td {
+  color: #d1dce9;
+  border-color: #293e56;
+}
+
+body.dark-theme #dashboard-view table tbody tr:hover {
+  background: #192e45;
+}
+
+body.dark-theme #dashboard-view .sales-remove-button {
+  background: #392432;
+  color: #ffb6b6;
+  border: 1px solid #68404b;
+}
+
+body.dark-theme #dashboard-view .settings-drawer-panel {
+  background: #0b192b;
+  color: #e7edf5;
+  border-color: #293e56;
+}
+
+body.dark-theme #dashboard-view .settings-drawer-brand {
+  color: #75d5ed;
+}
+
+body.dark-theme #dashboard-view .settings-drawer-topbar {
+  border-color: #293e56;
+}
+
+body.dark-theme #dashboard-view #close-settings-drawer {
+  background: #172b42;
+  color: #e7edf5;
+  border-color: #354b63;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-metric,
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-panel {
+  background: #13243a;
+  border-color: #293e56;
+  color: #e7edf5;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-table-wrap,
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-table {
+  background: #0d1b2d;
+  border-color: #293e56;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-table th {
+  background: #1b3048;
+  color: #dce8f5;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-table td {
+  color: #d1dce9;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-profit-positive {
+  color: #54d9aa;
+}
+
+body.dark-theme #dashboard-view #inventory-intelligence-view .ii-profit-negative {
+  color: #ff9292;
+}
+
+@media (max-width: 700px) {
+  body.dark-theme #dashboard-view .dashboard-header {
+    background: #0d1b2e;
+  }
+
+  body.dark-theme #dashboard-view .dashboard-nav {
+    background: #101f33;
+  }
+
+  body.dark-theme #dashboard-view .dashboard-card,
+  body.dark-theme #dashboard-view .sales-panel,
+  body.dark-theme #dashboard-view .inventory-panel {
+    border-radius: 14px;
+  }
+}

@@ -4650,7 +4650,7 @@ document.getElementById("debt-payment-form").addEventListener("submit", async ev
       setSettingsMessage("settings-theme-message", "Appearance preference saved on this device.");
     });
   });
-  applyTheme(localStorage.getItem(themeKey) || "light");
+  applyTheme(localStorage.getItem(themeKey) || "dark");
 
   const helpSearch = byId("settings-help-search");
   if (helpSearch) {
