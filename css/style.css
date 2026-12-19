@@ -9585,3 +9585,166 @@ body.dark-theme #dashboard-view #inventory-intelligence-view .ii-profit-negative
   }
   @page { size: A4; margin: 0; }
 }
+
+/* ==========================================================
+   DUKAPULSE INVOICE — READABILITY AND CONTROL POLISH
+   ========================================================== */
+
+.invoice-builder-card {
+  color: #172b25 !important;
+}
+
+.invoice-builder-card .invoice-builder-heading h2,
+.invoice-builder-card .invoice-items-heading h3 {
+  color: #142d25 !important;
+  font-weight: 800;
+}
+
+.invoice-builder-card .invoice-builder-heading p,
+.invoice-builder-card .invoice-items-heading p,
+.invoice-builder-card .invoice-module-note {
+  color: #64736c !important;
+  opacity: 1 !important;
+}
+
+.invoice-builder-card .invoice-form-grid label,
+.invoice-builder-card .dp-invoice-item-row label {
+  color: #263b33 !important;
+}
+
+.invoice-builder-card input,
+.invoice-builder-card select {
+  color: #172b25 !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd8d1 !important;
+}
+
+.invoice-builder-card input:focus,
+.invoice-builder-card select:focus {
+  border-color: #07845e !important;
+  outline: 2px solid rgba(7, 132, 94, .14);
+}
+
+.invoice-builder-card #dp-invoice-add-item,
+.invoice-builder-card #dp-invoice-reset,
+#dp-invoice-modal .invoice-modal-actions button {
+  min-height: 42px;
+  padding: 11px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.invoice-builder-card #dp-invoice-add-item,
+.invoice-builder-card #dp-invoice-reset,
+#dp-invoice-modal #dp-invoice-close,
+#dp-invoice-modal #dp-invoice-whatsapp {
+  background: #edf5f1 !important;
+  color: #126347 !important;
+  border: 1px solid #c9dfd3 !important;
+}
+
+.invoice-builder-card #dp-invoice-preview,
+#dp-invoice-modal #dp-invoice-print {
+  background: #07845e !important;
+  color: #ffffff !important;
+  border: 1px solid #07845e !important;
+  font-weight: 800;
+}
+
+.invoice-builder-card .invoice-total-panel {
+  background: #edf5f1 !important;
+  border: 1px solid #d8e9df;
+}
+
+.invoice-builder-card .invoice-total-panel span {
+  color: #344b40 !important;
+  font-weight: 700;
+}
+
+.invoice-builder-card .invoice-total-panel strong {
+  color: #087b55 !important;
+  font-weight: 850;
+}
+
+#dp-invoice-modal .invoice-modal-dialog {
+  color: #202522 !important;
+}
+
+#dp-invoice-modal .invoice-modal-actions {
+  gap: 10px;
+  align-items: center;
+}
+
+#dp-invoice-modal .invoice-paper,
+#dp-invoice-modal .invoice-paper * {
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+#dp-invoice-modal .invoice-paper {
+  color: #202522 !important;
+  background: #ffffff !important;
+}
+
+#dp-invoice-modal .invoice-paper h1,
+#dp-invoice-modal .invoice-paper h2 {
+  color: #126347 !important;
+}
+
+#dp-invoice-modal .invoice-paper p,
+#dp-invoice-modal .invoice-paper div,
+#dp-invoice-modal .invoice-paper span,
+#dp-invoice-modal .invoice-paper strong {
+  color: #26352e;
+}
+
+#dp-invoice-modal .invoice-paper-header p,
+#dp-invoice-modal .invoice-paper-meta p {
+  color: #52645a !important;
+}
+
+#dp-invoice-modal .invoice-paper-customer strong {
+  color: #087b55 !important;
+}
+
+#dp-invoice-modal .invoice-paper-table th {
+  background: #142d3e !important;
+  color: #ffffff !important;
+}
+
+#dp-invoice-modal .invoice-paper-table td {
+  color: #26352e !important;
+  background: #ffffff !important;
+}
+
+#dp-invoice-modal .invoice-paper-total {
+  background: #edf5f1 !important;
+}
+
+#dp-invoice-modal .invoice-paper-total strong {
+  color: #087b55 !important;
+}
+
+#dp-invoice-modal .invoice-paper-footer {
+  color: #52645a !important;
+}
+
+@media (max-width: 760px) {
+  #dp-invoice-modal .invoice-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #dp-invoice-modal #dp-invoice-print {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  #dp-invoice-modal .invoice-modal-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+}
