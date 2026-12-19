@@ -308,22 +308,94 @@ async function showSubscriptionScreen(user, business) {
   authLayout.classList.remove("hidden");
   showView("subscription");
 
+  const trialOption = document.getElementById("subscription-trial-option");
   const trialButton = document.getElementById("start-trial-button");
   const paymentInput = document.getElementById("subscription-transaction-code");
   const paymentButton = document.getElementById("submit-subscription-payment");
+  const returnButton = document.getElementById("subscription-return-button");
 
-  trialButton.disabled = false;
+  trialButton.disabled = true;
   paymentInput.disabled = false;
   paymentButton.disabled = false;
+  returnButton.hidden = true;
+
+  if (trialOption) trialOption.hidden = false;
 
   showMessage(
     "subscription-status-message",
-    "Your business is not currently covered by an active subscription."
+    "Checking your subscription status..."
   );
-
   showMessage("subscription-payment-message", "");
 
-  const { data: pendingPayment, error } = await supabaseClient
+  const { data: subscription, error: subscriptionError } = await supabaseClient
+    .from("subscriptions")
+    .select("status, trial_ends_at, current_period_end")
+    .eq("business_id", business.id)
+    .maybeSingle();
+
+  if (subscriptionError) {
+    console.error("Subscription status check failed:", subscriptionError);
+    trialButton.disabled = true;
+    paymentInput.disabled = true;
+    paymentButton.disabled = true;
+    showMessage(
+      "subscription-status-message",
+      "We could not verify your subscription. Please refresh and try again."
+    );
+    window.finishDukaPulseLaunch?.();
+    return;
+  }
+
+  const now = Date.now();
+  const trialActive = subscription?.status === "trialing" &&
+    subscription.trial_ends_at &&
+    new Date(subscription.trial_ends_at).getTime() > now;
+
+  const paidActive = subscription?.status === "active" &&
+    subscription.current_period_end &&
+    new Date(subscription.current_period_end).getTime() > now;
+
+  const dateText = value => new Intl.DateTimeFormat("en-KE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date(value));
+
+  if (subscription) {
+    if (trialOption) trialOption.hidden = true;
+    trialButton.disabled = true;
+  } else {
+    trialButton.disabled = false;
+  }
+
+  if (trialActive) {
+    showMessage(
+      "subscription-status-message",
+      "Your free trial is active until " + dateText(subscription.trial_ends_at) +
+      ". You can pay now to arrange your next 30-day subscription."
+    );
+    returnButton.hidden = false;
+  } else if (paidActive) {
+    showMessage(
+      "subscription-status-message",
+      "Your paid subscription is active until " +
+      dateText(subscription.current_period_end) +
+      ". You can submit an early renewal payment."
+    );
+    returnButton.hidden = false;
+  } else if (subscription) {
+    showMessage(
+      "subscription-status-message",
+      "Your trial or subscription has expired. Submit your KSh 500 M-PESA payment to restore access after administrator approval."
+    );
+  } else {
+    showMessage(
+      "subscription-status-message",
+      "Your business has no registered subscription. You can start your seven-day free trial or subscribe now."
+    );
+  }
+
+  const { data: pendingPayment, error: pendingError } = await supabaseClient
     .from("subscription_payments")
     .select("id, submitted_at")
     .eq("business_id", business.id)
@@ -332,24 +404,46 @@ async function showSubscriptionScreen(user, business) {
     .limit(1)
     .maybeSingle();
 
-  if (error) {
-    console.error("Pending payment check failed:", error);
+  if (pendingError) {
+    console.error("Pending payment check failed:", pendingError);
+    paymentInput.disabled = true;
+    paymentButton.disabled = true;
+    trialButton.disabled = true;
+
+    if (trialOption) {
+      trialOption.hidden = true;
+    }
+
     showMessage(
-      "subscription-payment-message",
-      "We could not check your payment status. Please try again."
+      "subscription-status-message",
+      "We could not verify your payment status. Starting a trial or submitting another payment is temporarily unavailable. Please refresh and try again."
     );
+    window.finishDukaPulseLaunch?.();
     return;
   }
 
   if (pendingPayment) {
+    paymentInput.disabled = true;
+    paymentButton.disabled = true;
+    trialButton.disabled = true;
+
+    if (!subscription && trialOption) {
+      trialOption.hidden = true;
+    }
+
     showMessage(
       "subscription-payment-message",
-      "Your payment is awaiting administrator review. Please do not submit the same payment again."
+      "Your payment is awaiting administrator review. Please do not submit another payment."
     );
   }
 
   window.finishDukaPulseLaunch?.();
 }
+
+// Return to the dashboard only after the normal access check succeeds.
+document.getElementById("subscription-return-button")?.addEventListener("click", async () => {
+  if (currentUser) await showDashboard(currentUser);
+});
 
 // Start the one-time seven-day trial through the protected database RPC.
 document.getElementById("start-trial-button").addEventListener("click", async () => {
@@ -400,6 +494,8 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
   button.disabled = true;
   showMessage("subscription-payment-message", "Submitting payment for review...");
 
+  let paymentSubmitted = false;
+
   try {
     const { error } = await supabaseClient
       .from("subscription_payments")
@@ -417,7 +513,10 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
       throw error;
     }
 
+    paymentSubmitted = true;
     input.value = "";
+    input.disabled = true;
+
     showMessage(
       "subscription-payment-message",
       "Payment submitted successfully. Your subscription will activate after administrator approval."
@@ -429,7 +528,8 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
       error.message || "Payment submission failed. Please try again."
     );
   } finally {
-    button.disabled = false;
+    button.disabled = paymentSubmitted;
+    input.disabled = paymentSubmitted;
   }
 });
 
@@ -872,6 +972,13 @@ function closeSettingsDrawer(updateHistory = true) {
     history.back();
   }
 }
+
+document.getElementById("settings-open-subscription-button")?.addEventListener("click", async () => {
+  if (!currentUser || !currentBusinessRecord) return;
+
+  closeSettingsDrawer();
+  await showSubscriptionScreen(currentUser, currentBusinessRecord);
+});
 
 settingsMenuButton.addEventListener("click", openSettingsDrawer);
 closeSettingsDrawerButton.addEventListener("click", () => closeSettingsDrawer());

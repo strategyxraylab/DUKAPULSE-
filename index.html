@@ -181,7 +181,7 @@
             Get the tools you need to manage your business with confidence.
           </p>
 
-          <div class="subscription-option">
+          <div class="subscription-option" id="subscription-trial-option">
             <span class="subscription-tag">START FREE</span>
             <h3>7-day free trial</h3>
             <p>Enjoy full DUKAPULSE access for seven days, with no payment required.</p>
@@ -231,6 +231,8 @@
 
           <p id="subscription-status-message"
             class="message" aria-live="polite"></p>
+
+          <button id="subscription-return-button" class="secondary-button" type="button" hidden>Back to Dashboard</button>
 
           <p class="switch-text">
             <button id="subscription-logout-button" type="button">
@@ -1474,6 +1476,21 @@
       <p class="settings-help">Export only downloads a copy. It does not delete or change records in DUKAPULSE.</p>
     </article>
 
+
+    <article class="settings-card" id="settings-subscription">
+      <div class="settings-card-heading">
+        <span class="settings-card-icon">₿</span>
+        <div>
+          <h2>Subscription &amp; Payments</h2>
+          <p>View your trial, pay and manage business access.</p>
+        </div>
+      </div>
+      <p>DUKAPULSE costs KSh 500 for 30 days. You can submit your M-PESA payment before your free trial ends.</p>
+      <button type="button" class="primary-button" id="settings-open-subscription-button">
+        View Subscription &amp; Pay
+      </button>
+      <p class="settings-help">Payments are verified by the DUKAPULSE administrator before subscription activation.</p>
+    </article>
 
     <article class="settings-card" id="settings-admin-payments" hidden>
       <div class="settings-card-heading">
