@@ -608,7 +608,230 @@ function buildSettingsAccordion() {
 buildSettingsAccordion();
 
 
+
+function isDukaPulseAdministrator() {
+  return (currentUser?.email || "").toLowerCase() ===
+    "mithamocharles420@gmail.com";
+}
+
+function adminPaymentElement(tag, className, content) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (content !== undefined) element.textContent = content;
+  return element;
+}
+
+function formatAdminPaymentDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-KE", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function renderAdminPaymentList(container, payments, pending) {
+  container.replaceChildren();
+
+  if (!payments.length) {
+    container.appendChild(adminPaymentElement(
+      "p",
+      "settings-help",
+      pending
+        ? "There are no pending payments."
+        : "No reviewed payments yet."
+    ));
+    return;
+  }
+
+  payments.forEach(payment => {
+    const card = adminPaymentElement("article", "admin-payment-item");
+    const heading = adminPaymentElement(
+      "div",
+      "admin-payment-item-heading"
+    );
+
+    heading.append(
+      adminPaymentElement(
+        "strong",
+        "admin-payment-business",
+        payment.business_name || "Unnamed business"
+      ),
+      adminPaymentElement(
+        "span",
+        "admin-payment-status",
+        (payment.status || "unknown").toUpperCase()
+      )
+    );
+
+    card.appendChild(heading);
+
+    const details = [
+      ["Customer", payment.owner_email || "Email unavailable"],
+      ["Amount", "KSh " + Number(payment.amount || 0).toLocaleString("en-KE")],
+      ["M-PESA code", payment.transaction_code || "—"],
+      ["Submitted", formatAdminPaymentDate(payment.submitted_at)]
+    ];
+
+    if (!pending) {
+      details.push([
+        "Reviewed",
+        formatAdminPaymentDate(payment.reviewed_at)
+      ]);
+    }
+
+    details.forEach(([label, value]) => {
+      const line = adminPaymentElement("p", "admin-payment-detail");
+      line.append(
+        adminPaymentElement("span", "", label + ": "),
+        adminPaymentElement("strong", "", value)
+      );
+      card.appendChild(line);
+    });
+
+    if (pending) {
+      const actions = adminPaymentElement(
+        "div",
+        "admin-payment-actions"
+      );
+
+      const approve = adminPaymentElement(
+        "button",
+        "primary-button",
+        "Approve payment"
+      );
+      approve.type = "button";
+      approve.addEventListener("click", () => {
+        reviewAdminPayment(payment, "approved");
+      });
+
+      const reject = adminPaymentElement(
+        "button",
+        "admin-payment-reject",
+        "Reject payment"
+      );
+      reject.type = "button";
+      reject.addEventListener("click", () => {
+        reviewAdminPayment(payment, "rejected");
+      });
+
+      actions.append(approve, reject);
+      card.appendChild(actions);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function loadAdminSubscriptionPayments() {
+  if (!isDukaPulseAdministrator() || !supabaseClient) return;
+
+  const message = document.getElementById("admin-payment-message");
+  const pendingContainer = document.getElementById("admin-pending-payments");
+  const reviewedContainer = document.getElementById("admin-reviewed-payments");
+  const count = document.getElementById("admin-pending-count");
+
+  if (!message || !pendingContainer || !reviewedContainer || !count) return;
+
+  message.textContent = "Loading subscription payments…";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "admin_list_subscription_payments"
+    );
+
+    if (error) throw error;
+
+    const payments = data || [];
+    const pending = payments.filter(item => item.status === "pending");
+    const reviewed = payments.filter(item =>
+      item.status === "approved" || item.status === "rejected"
+    );
+
+    count.textContent = String(pending.length);
+
+    renderAdminPaymentList(pendingContainer, pending, true);
+    renderAdminPaymentList(reviewedContainer, reviewed, false);
+
+    message.textContent = "Payment records refreshed successfully.";
+  } catch (error) {
+    console.error("Admin payment loading failed:", error);
+    message.textContent =
+      error.message || "Could not load subscription payments.";
+  }
+}
+
+async function reviewAdminPayment(payment, decision) {
+  if (!isDukaPulseAdministrator()) {
+    alert("Administrator access is required.");
+    return;
+  }
+
+  const action = decision === "approved" ? "approve" : "reject";
+
+  if (!window.confirm(
+    "Are you sure you want to " + action +
+    " this KSh " + Number(payment.amount || 0) +
+    " payment for " + (payment.business_name || "this business") +
+    "? Verify the actual M-PESA transaction first."
+  )) return;
+
+  const message = document.getElementById("admin-payment-message");
+  message.textContent = "Processing payment review…";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("subscription_payments")
+      .update({ status: decision })
+      .eq("id", payment.id)
+      .eq("status", "pending")
+      .select("id,status")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error(
+        "No payment was updated. It may already have been reviewed."
+      );
+    }
+
+    message.textContent = decision === "approved" ? "Payment approved successfully." : "Payment rejected successfully.";
+    await loadAdminSubscriptionPayments();
+  } catch (error) {
+    console.error("Payment review failed:", error);
+    message.textContent =
+      error.message || "Payment review failed.";
+  }
+}
+
+document.getElementById("admin-payment-refresh")?.addEventListener(
+  "click",
+  loadAdminSubscriptionPayments
+);
+
 function openSettingsDrawer() {
+  const adminCard = document.getElementById("settings-admin-payments");
+  if (adminCard) {
+    adminCard.hidden = !isDukaPulseAdministrator();
+  }
+
+  if (isDukaPulseAdministrator()) {
+    const adminTrigger = adminCard?.querySelector(".settings-accordion-trigger");
+    const adminPanel = adminCard?.querySelector(".settings-accordion-content");
+
+    if (adminTrigger && adminPanel) {
+      adminPanel.hidden = false;
+      adminTrigger.setAttribute("aria-expanded", "true");
+    }
+
+    loadAdminSubscriptionPayments();
+  }
+
+
   const nameInput = document.getElementById("settings-business-name");
   const message = document.getElementById("settings-business-message");
   const cashierNameInput = document.getElementById("settings-cashier-name");

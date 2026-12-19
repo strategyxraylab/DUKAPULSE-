@@ -1404,6 +1404,31 @@
       <p class="settings-help">Export only downloads a copy. It does not delete or change records in DUKAPULSE.</p>
     </article>
 
+
+    <article class="settings-card" id="settings-admin-payments" hidden>
+      <div class="settings-card-heading">
+        <span class="settings-card-icon">₿</span>
+        <div>
+          <h2>Subscription Management</h2>
+          <p>Review customer payments and manage subscription approvals.</p>
+        </div>
+      </div>
+      <div class="admin-payment-summary">
+        <div><strong id="admin-pending-count">—</strong><span>Pending payments</span></div>
+        <button type="button" class="primary-button" id="admin-payment-refresh">Refresh payments</button>
+      </div>
+      <p id="admin-payment-message" class="settings-message" role="status"></p>
+      <h3 class="admin-payment-heading">Pending payments</h3>
+      <div id="admin-pending-payments" class="admin-payment-list">
+        <p class="settings-help">Open this section to load payments.</p>
+      </div>
+      <h3 class="admin-payment-heading">Payment history</h3>
+      <div id="admin-reviewed-payments" class="admin-payment-list">
+        <p class="settings-help">Reviewed payments will appear here.</p>
+      </div>
+      <p class="settings-help">Verify every M-PESA transaction against the actual payment confirmation before approving it.</p>
+    </article>
+
     <article class="settings-card" id="settings-about">
       <div class="settings-card-heading">
         <span class="settings-card-icon">ⓘ</span>
