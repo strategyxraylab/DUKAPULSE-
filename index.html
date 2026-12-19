@@ -173,6 +173,72 @@
           </form>
         </div>
 
+
+        <div id="subscription-view" class="hidden">
+          <span class="eyebrow green">DUKAPULSE MEMBERSHIP</span>
+          <h2>Choose how to continue</h2>
+          <p class="subheading">
+            Get the tools you need to manage your business with confidence.
+          </p>
+
+          <div class="subscription-option">
+            <span class="subscription-tag">START FREE</span>
+            <h3>7-day free trial</h3>
+            <p>Enjoy full DUKAPULSE access for seven days, with no payment required.</p>
+            <button id="start-trial-button" class="primary-button"
+              type="button" disabled>
+              Start Free Trial <span>→</span>
+            </button>
+          </div>
+
+          <div class="subscription-divider">
+            <span>OR SUBSCRIBE</span>
+          </div>
+
+          <div class="subscription-option subscription-paid">
+            <span class="subscription-tag">FULL ACCESS</span>
+            <h3>KSh 500 <small>/ 30 days</small></h3>
+            <p>Pay using M-PESA Send Money to the number below.</p>
+
+            <div class="subscription-payment-number">
+              <span>M-PESA SEND MONEY</span>
+              <strong>0716397341</strong>
+            </div>
+
+            <form id="subscription-payment-form">
+              <label for="subscription-transaction-code">
+                M-PESA transaction code
+              </label>
+              <input id="subscription-transaction-code"
+                type="text" maxlength="32"
+                placeholder="Enter your M-PESA code"
+                autocomplete="off" disabled required>
+
+              <button id="submit-subscription-payment"
+                class="primary-button" type="submit" disabled>
+                Submit Payment for Review <span>→</span>
+              </button>
+
+              <p id="subscription-payment-message"
+                class="message" aria-live="polite"></p>
+            </form>
+
+            <p class="subscription-security-note">
+              Your subscription activates only after your payment is reviewed
+              and approved. Do not share your M-PESA PIN or security codes.
+            </p>
+          </div>
+
+          <p id="subscription-status-message"
+            class="message" aria-live="polite"></p>
+
+          <p class="switch-text">
+            <button id="subscription-logout-button" type="button">
+              Sign out
+            </button>
+          </p>
+        </div>
+
       </div>
 
       <footer class="form-footer">

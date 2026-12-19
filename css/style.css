@@ -9108,3 +9108,121 @@ body.dark-theme #dashboard-view #inventory-intelligence-view .ii-profit-negative
     border-radius: 14px;
   }
 }
+
+/* ==========================================
+   DUKAPULSE SUBSCRIPTION ACCESS SCREEN
+========================================== */
+
+.subscription-option {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(120, 231, 164, .20);
+  border-radius: 16px;
+  background: rgba(2, 12, 7, .48);
+}
+
+.subscription-option h3 {
+  margin: 10px 0 7px;
+  color: #f4fff7;
+  font-size: 21px;
+}
+
+.subscription-option h3 small {
+  color: #a8bdb0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.subscription-option p {
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.subscription-tag {
+  color: #72e9a1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.subscription-option .primary-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.subscription-option button:disabled,
+.subscription-option input:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.subscription-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 23px 0;
+  color: #81978a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.subscription-divider::before,
+.subscription-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: rgba(145, 190, 159, .20);
+}
+
+.subscription-payment-number {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 15px 0;
+  padding: 15px;
+  border: 1px solid rgba(114, 233, 161, .25);
+  border-radius: 12px;
+  background: rgba(32, 189, 105, .08);
+}
+
+.subscription-payment-number span {
+  color: #a8bdb0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.subscription-payment-number strong {
+  color: #72e9a1;
+  font-size: 23px;
+  letter-spacing: .04em;
+}
+
+.subscription-option form label {
+  display: block;
+  margin: 12px 0 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.subscription-security-note {
+  margin-top: 15px;
+  font-size: 11px !important;
+  color: #91a99a !important;
+}
+
+#subscription-status-message,
+#subscription-payment-message {
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .subscription-option {
+    padding: 16px;
+  }
+
+  .subscription-payment-number strong {
+    font-size: 21px;
+  }
+}

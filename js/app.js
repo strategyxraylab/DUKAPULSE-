@@ -121,7 +121,7 @@ window.addEventListener("online", () => {
   }
 });
 
-const views = ["login", "register", "forgot", "reset"];
+const views = ["login", "register", "forgot", "reset", "subscription"];
 
 function showView(viewName) {
   views.forEach(name => {
@@ -205,40 +205,54 @@ function updateDashboardGreeting() {
   }
 }
 
-function showDashboard(user) {
-  updateDashboardGreeting();
+async function showDashboard(user) {
   const authLayout = document.querySelector(".auth-layout");
   const dashboard = document.getElementById("dashboard-view");
   const nameElement = document.getElementById("dashboard-business-name");
   const statusElement = document.getElementById("dashboard-business-status");
 
-  nameElement.textContent =
-    user.user_metadata?.business_name ||
-    user.email?.split("@")[0] ||
-    "Business";
-
-  statusElement.textContent = "Connecting your business records...";
-
-  authLayout.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  window.finishDukaPulseLaunch?.();
-
   currentUser = user;
+  authLayout.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  showView("login");
+  showMessage("login-message", "Checking your business access...");
 
-  getBusinessRecord(user)
-    .then(business => {
-      currentBusinessRecord = business;
-      nameElement.textContent = business.business_name;
-      statusElement.textContent =
-        "Manage your business with clarity and confidence.";
-      loadProducts();
-      loadDashboardAnalytics();
-    })
-    .catch(error => {
-      statusElement.textContent =
-        "Could not load business records. Please refresh and try again.";
-      console.error("Business connection failed:", error);
-    });
+  try {
+    const business = await getBusinessRecord(user);
+    currentBusinessRecord = business;
+
+    const isAdministrator =
+      String(user.email || "").trim().toLowerCase() ===
+      "mithamocharles420@gmail.com";
+
+    if (!isAdministrator) {
+      const hasAccess = await checkSubscriptionAccess(business);
+
+      if (!hasAccess) {
+        await showSubscriptionScreen(user, business);
+        return;
+      }
+    }
+
+    updateDashboardGreeting();
+    nameElement.textContent = business.business_name;
+    statusElement.textContent =
+      "Manage your business with clarity and confidence.";
+
+    authLayout.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    window.finishDukaPulseLaunch?.();
+
+    loadProducts();
+    loadDashboardAnalytics();
+  } catch (error) {
+    console.error("Business or subscription check failed:", error);
+    showAuthScreen("login");
+    showMessage(
+      "login-message",
+      "We could not verify your business access. Please check your internet connection and try again."
+    );
+  }
 }
 
 function showMessage(id, message) {
@@ -247,6 +261,193 @@ function showMessage(id, message) {
 
 let currentUser = null;
 let currentBusinessRecord = null;
+
+// ======================================
+// DUKAPULSE_SUBSCRIPTION_GATE_V1
+// ======================================
+
+async function checkSubscriptionAccess(business) {
+  const { data, error } = await supabaseClient
+    .from("subscriptions")
+    .select("status, trial_ends_at, current_period_end")
+    .eq("business_id", business.id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return false;
+
+  const now = Date.now();
+
+  if (
+    data.status === "trialing" &&
+    data.trial_ends_at &&
+    new Date(data.trial_ends_at).getTime() > now
+  ) {
+    return true;
+  }
+
+  if (
+    data.status === "active" &&
+    data.current_period_end &&
+    new Date(data.current_period_end).getTime() > now
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+async function showSubscriptionScreen(user, business) {
+  const authLayout = document.querySelector(".auth-layout");
+  const dashboard = document.getElementById("dashboard-view");
+
+  currentUser = user;
+  currentBusinessRecord = business;
+
+  dashboard.classList.add("hidden");
+  authLayout.classList.remove("hidden");
+  showView("subscription");
+
+  const trialButton = document.getElementById("start-trial-button");
+  const paymentInput = document.getElementById("subscription-transaction-code");
+  const paymentButton = document.getElementById("submit-subscription-payment");
+
+  trialButton.disabled = false;
+  paymentInput.disabled = false;
+  paymentButton.disabled = false;
+
+  showMessage(
+    "subscription-status-message",
+    "Your business is not currently covered by an active subscription."
+  );
+
+  showMessage("subscription-payment-message", "");
+
+  const { data: pendingPayment, error } = await supabaseClient
+    .from("subscription_payments")
+    .select("id, submitted_at")
+    .eq("business_id", business.id)
+    .eq("status", "pending")
+    .order("submitted_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Pending payment check failed:", error);
+    showMessage(
+      "subscription-payment-message",
+      "We could not check your payment status. Please try again."
+    );
+    return;
+  }
+
+  if (pendingPayment) {
+    showMessage(
+      "subscription-payment-message",
+      "Your payment is awaiting administrator review. Please do not submit the same payment again."
+    );
+  }
+
+  window.finishDukaPulseLaunch?.();
+}
+
+// Start the one-time seven-day trial through the protected database RPC.
+document.getElementById("start-trial-button").addEventListener("click", async () => {
+  if (!currentUser || !currentBusinessRecord || !supabaseClient) return;
+
+  const button = document.getElementById("start-trial-button");
+  button.disabled = true;
+  showMessage("subscription-status-message", "Activating your seven-day trial...");
+
+  try {
+    const { error } = await supabaseClient.rpc("start_subscription_trial", {
+      p_business_id: currentBusinessRecord.id
+    });
+
+    if (error) throw error;
+
+    await showDashboard(currentUser);
+  } catch (error) {
+    console.error("Trial activation failed:", error);
+    showMessage(
+      "subscription-status-message",
+      error.message?.toLowerCase().includes("already")
+        ? "A trial or subscription has already been registered for this business. Please submit a subscription payment if access has expired."
+        : "We could not activate the trial. Please try again or contact support."
+    );
+    button.disabled = false;
+  }
+});
+
+// Submit M-PESA transaction code for manual administrator review.
+document.getElementById("subscription-payment-form").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || !currentBusinessRecord || !supabaseClient) return;
+
+  const input = document.getElementById("subscription-transaction-code");
+  const button = document.getElementById("submit-subscription-payment");
+  const transactionCode = input.value.trim().toUpperCase();
+
+  if (!/^[A-Z0-9]{5,32}$/.test(transactionCode)) {
+    showMessage(
+      "subscription-payment-message",
+      "Enter a valid M-PESA transaction code (5–32 letters or numbers)."
+    );
+    return;
+  }
+
+  button.disabled = true;
+  showMessage("subscription-payment-message", "Submitting payment for review...");
+
+  try {
+    const { error } = await supabaseClient
+      .from("subscription_payments")
+      .insert({
+        business_id: currentBusinessRecord.id,
+        owner_id: currentUser.id,
+        amount: 500,
+        transaction_code: transactionCode
+      });
+
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error("This M-PESA transaction code has already been submitted.");
+      }
+      throw error;
+    }
+
+    input.value = "";
+    showMessage(
+      "subscription-payment-message",
+      "Payment submitted successfully. Your subscription will activate after administrator approval."
+    );
+  } catch (error) {
+    console.error("Payment submission failed:", error);
+    showMessage(
+      "subscription-payment-message",
+      error.message || "Payment submission failed. Please try again."
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Subscription screen sign-out.
+document.getElementById("subscription-logout-button").addEventListener("click", async () => {
+  if (!supabaseClient) return;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showMessage("subscription-status-message", "Could not sign out. Please try again.");
+    console.error("Subscription sign-out failed:", error);
+  } else {
+    currentUser = null;
+    currentBusinessRecord = null;
+    showAuthScreen("login");
+  }
+});
 
 // Retrieve every matching Supabase row in stable, manageable pages.
 async function fetchAllRows(makeQuery, pageSize = 1000) {
