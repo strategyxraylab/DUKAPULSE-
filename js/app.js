@@ -509,6 +509,7 @@ function showWorkspaceSection(sectionId) {
   if (sectionId === "expenses-view") loadExpenses();
   if (sectionId === "reports-view") loadReports();
   if (sectionId === "debtors-view") loadDebtors();
+  if (sectionId === "documents-view") loadInvoiceWorkspace();
 }
 
 document.querySelectorAll("[data-section]").forEach(button => {
@@ -5532,3 +5533,336 @@ async function loadInventoryIntelligence(forceRefresh = false) {
     iiLoading = false;
   }
 }
+
+
+// ============================================================
+// DUKAPULSE BUSINESS DOCUMENTS — INVOICE GENERATOR
+// This module creates printable invoices only. It does not
+// create sales, update inventory, or modify customer debts.
+// ============================================================
+
+function dpInvoiceLocalDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
+function dpInvoiceNewNumber() {
+  const now = new Date();
+  const date = now.getFullYear() +
+    String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0");
+  const time = String(now.getHours()).padStart(2, "0") +
+    String(now.getMinutes()).padStart(2, "0") +
+    String(now.getSeconds()).padStart(2, "0");
+  return "INV-" + date + "-" + time;
+}
+
+function dpInvoiceMoney(amount) {
+  return typeof formatKES === "function"
+    ? formatKES(amount)
+    : "KSh " + Number(amount || 0).toFixed(2);
+}
+
+function dpInvoiceAddItem() {
+  const container = document.getElementById("dp-invoice-items");
+  if (!container) return;
+
+  const row = document.createElement("div");
+  row.className = "dp-invoice-item-row";
+
+  const productLabel = document.createElement("label");
+  productLabel.textContent = "Inventory product";
+  const productSelect = document.createElement("select");
+  productSelect.className = "dp-invoice-product";
+  const emptyOption = document.createElement("option");
+  emptyOption.value = "";
+  emptyOption.textContent = "Custom item";
+  productSelect.appendChild(emptyOption);
+
+  (Array.isArray(inventoryProducts) ? inventoryProducts : []).forEach(product => {
+    const option = document.createElement("option");
+    option.value = product.id;
+    option.textContent = product.product_name || "Unnamed product";
+    productSelect.appendChild(option);
+  });
+  productLabel.appendChild(productSelect);
+
+  const nameLabel = document.createElement("label");
+  nameLabel.textContent = "Item description";
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.className = "dp-invoice-item-name";
+  nameInput.maxLength = 140;
+  nameInput.placeholder = "Product or service";
+  nameLabel.appendChild(nameInput);
+
+  const quantityLabel = document.createElement("label");
+  quantityLabel.textContent = "Quantity";
+  const quantityInput = document.createElement("input");
+  quantityInput.type = "number";
+  quantityInput.className = "dp-invoice-item-quantity";
+  quantityInput.min = "0.01";
+  quantityInput.step = "0.01";
+  quantityInput.value = "1";
+  quantityLabel.appendChild(quantityInput);
+
+  const priceLabel = document.createElement("label");
+  priceLabel.textContent = "Unit price (KSh)";
+  const priceInput = document.createElement("input");
+  priceInput.type = "number";
+  priceInput.className = "dp-invoice-item-price";
+  priceInput.min = "0";
+  priceInput.step = "0.01";
+  priceInput.placeholder = "0.00";
+  priceLabel.appendChild(priceInput);
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "invoice-remove-item";
+  removeButton.textContent = "Remove";
+  removeButton.addEventListener("click", () => {
+    row.remove();
+    dpInvoiceUpdateTotal();
+  });
+
+  productSelect.addEventListener("change", () => {
+    const product = (Array.isArray(inventoryProducts) ? inventoryProducts : [])
+      .find(item => String(item.id) === productSelect.value);
+    if (product) {
+      nameInput.value = product.product_name || "";
+      priceInput.value = Number(product.selling_price || 0).toFixed(2);
+    }
+    dpInvoiceUpdateTotal();
+  });
+
+  [nameInput, quantityInput, priceInput].forEach(input => {
+    input.addEventListener("input", dpInvoiceUpdateTotal);
+  });
+
+  row.append(productLabel, nameLabel, quantityLabel, priceLabel, removeButton);
+  container.appendChild(row);
+  dpInvoiceUpdateTotal();
+}
+
+function dpInvoiceReadItems() {
+  const rows = Array.from(document.querySelectorAll("#dp-invoice-items .dp-invoice-item-row"));
+  return rows.map(row => {
+    const name = row.querySelector(".dp-invoice-item-name").value.trim();
+    const quantity = Number(row.querySelector(".dp-invoice-item-quantity").value);
+    const price = Number(row.querySelector(".dp-invoice-item-price").value);
+    return {
+      name,
+      quantity,
+      price,
+      total: quantity * price
+    };
+  }).filter(item => item.name && Number.isFinite(item.quantity) &&
+    item.quantity > 0 && Number.isFinite(item.price) && item.price >= 0);
+}
+
+function dpInvoiceUpdateTotal() {
+  const total = dpInvoiceReadItems().reduce((sum, item) => sum + item.total, 0);
+  const target = document.getElementById("dp-invoice-total");
+  if (target) target.textContent = dpInvoiceMoney(total);
+}
+
+async function loadInvoiceWorkspace() {
+  if (typeof loadProducts === "function" && currentBusinessRecord && supabaseClient) {
+    try {
+      await loadProducts();
+    } catch (error) {
+      console.error("Invoice product loading failed:", error);
+    }
+  }
+
+  const container = document.getElementById("dp-invoice-items");
+  if (!container) return;
+
+  // Refresh the inventory choices when the Documents section is opened.
+  const existingRows = Array.from(container.querySelectorAll(".dp-invoice-item-row"));
+  existingRows.forEach(row => {
+    const select = row.querySelector(".dp-invoice-product");
+    if (!select) return;
+    const selected = select.value;
+    select.replaceChildren();
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "Custom item";
+    select.appendChild(empty);
+    (Array.isArray(inventoryProducts) ? inventoryProducts : []).forEach(product => {
+      const option = document.createElement("option");
+      option.value = product.id;
+      option.textContent = product.product_name || "Unnamed product";
+      select.appendChild(option);
+    });
+    select.value = selected;
+  });
+
+  if (!container.children.length) dpInvoiceAddItem();
+  dpInvoiceUpdateTotal();
+}
+
+function dpInvoiceBuildPreview() {
+  const customer = document.getElementById("dp-invoice-customer").value.trim();
+  const items = dpInvoiceReadItems();
+
+  if (!customer) {
+    alert("Please enter the customer's name.");
+    return;
+  }
+  if (!items.length) {
+    alert("Please add at least one valid invoice item with a description, quantity and price.");
+    return;
+  }
+
+  const invoiceNumber = document.getElementById("dp-invoice-number").value.trim();
+  const invoiceDate = document.getElementById("dp-invoice-date").value;
+  if (!invoiceNumber || !invoiceDate) {
+    alert("Please enter the invoice number and issue date.");
+    return;
+  }
+
+  const businessName = currentBusinessRecord?.business_name || "Business";
+  const phone = document.getElementById("dp-invoice-phone").value.trim();
+  const address = document.getElementById("dp-invoice-address").value.trim();
+  const paper = document.getElementById("dp-invoice-paper");
+  const total = items.reduce((sum, item) => sum + item.total, 0);
+
+  paper.replaceChildren();
+
+  const header = document.createElement("div");
+  header.className = "invoice-paper-header";
+  const brand = document.createElement("div");
+  const business = document.createElement("h1");
+  business.textContent = businessName;
+  const businessCaption = document.createElement("p");
+  businessCaption.textContent = "BUSINESS INVOICE";
+  brand.append(business, businessCaption);
+
+  const invoiceMeta = document.createElement("div");
+  invoiceMeta.className = "invoice-paper-meta";
+  const invoiceTitle = document.createElement("h2");
+  invoiceTitle.textContent = "INVOICE";
+  const numberText = document.createElement("p");
+  numberText.textContent = "No: " + invoiceNumber;
+  const dateText = document.createElement("p");
+  dateText.textContent = "Date: " + invoiceDate;
+  invoiceMeta.append(invoiceTitle, numberText, dateText);
+  header.append(brand, invoiceMeta);
+
+  const customerBlock = document.createElement("div");
+  customerBlock.className = "invoice-paper-customer";
+  const billTo = document.createElement("strong");
+  billTo.textContent = "BILL TO";
+  const customerName = document.createElement("p");
+  customerName.textContent = customer;
+  customerBlock.append(billTo, customerName);
+  if (phone) {
+    const phoneText = document.createElement("p");
+    phoneText.textContent = phone;
+    customerBlock.appendChild(phoneText);
+  }
+  if (address) {
+    const addressText = document.createElement("p");
+    addressText.textContent = address;
+    customerBlock.appendChild(addressText);
+  }
+
+  const table = document.createElement("table");
+  table.className = "invoice-paper-table";
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  ["Description", "Qty", "Unit price", "Amount"].forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  const tbody = document.createElement("tbody");
+
+  items.forEach(item => {
+    const tr = document.createElement("tr");
+    [item.name, String(item.quantity), dpInvoiceMoney(item.price), dpInvoiceMoney(item.total)]
+      .forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+    tbody.appendChild(tr);
+  });
+
+  table.append(thead, tbody);
+  const totalBlock = document.createElement("div");
+  totalBlock.className = "invoice-paper-total";
+  const totalLabel = document.createElement("span");
+  totalLabel.textContent = "TOTAL DUE";
+  const totalValue = document.createElement("strong");
+  totalValue.textContent = dpInvoiceMoney(total);
+  totalBlock.append(totalLabel, totalValue);
+
+  const footer = document.createElement("p");
+  footer.className = "invoice-paper-footer";
+  footer.textContent = "Thank you for your business.";
+
+  paper.append(header, customerBlock, table, totalBlock, footer);
+
+  const modal = document.getElementById("dp-invoice-modal");
+  modal.hidden = false;
+  document.body.classList.add("invoice-preview-open");
+}
+
+function dpInvoiceClosePreview() {
+  const modal = document.getElementById("dp-invoice-modal");
+  if (modal) modal.hidden = true;
+  document.body.classList.remove("invoice-preview-open");
+}
+
+function dpInvoiceShareWhatsApp() {
+  const customer = document.getElementById("dp-invoice-customer").value.trim();
+  const number = document.getElementById("dp-invoice-number").value.trim();
+  const items = dpInvoiceReadItems();
+  const total = items.reduce((sum, item) => sum + item.total, 0);
+  const business = currentBusinessRecord?.business_name || "Business";
+  const lines = [
+    "Invoice from " + business,
+    "Invoice: " + number,
+    "Customer: " + customer,
+    "",
+    ...items.map(item => item.name + " x " + item.quantity + " — " + dpInvoiceMoney(item.total)),
+    "",
+    "Total: " + dpInvoiceMoney(total),
+    "",
+    "Please refer to the invoice document for the full details."
+  ];
+  window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+}
+
+(function dpInvoiceInit() {
+  const addButton = document.getElementById("dp-invoice-add-item");
+  if (!addButton) return;
+
+  document.getElementById("dp-invoice-number").value = dpInvoiceNewNumber();
+  document.getElementById("dp-invoice-date").value = dpInvoiceLocalDate();
+
+  addButton.addEventListener("click", dpInvoiceAddItem);
+  document.getElementById("dp-invoice-preview").addEventListener("click", dpInvoiceBuildPreview);
+  document.getElementById("dp-invoice-close").addEventListener("click", dpInvoiceClosePreview);
+  document.getElementById("dp-invoice-print").addEventListener("click", () => window.print());
+  document.getElementById("dp-invoice-whatsapp").addEventListener("click", dpInvoiceShareWhatsApp);
+
+  document.getElementById("dp-invoice-reset").addEventListener("click", () => {
+    document.getElementById("dp-invoice-number").value = dpInvoiceNewNumber();
+    document.getElementById("dp-invoice-date").value = dpInvoiceLocalDate();
+    document.getElementById("dp-invoice-customer").value = "";
+    document.getElementById("dp-invoice-phone").value = "";
+    document.getElementById("dp-invoice-address").value = "";
+    document.getElementById("dp-invoice-items").replaceChildren();
+    dpInvoiceAddItem();
+    dpInvoiceClosePreview();
+  });
+
+  dpInvoiceAddItem();
+})();
