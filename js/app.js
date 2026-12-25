@@ -3557,6 +3557,31 @@ async function loadBusinessIntelligence() {
       preserveAspectRatio: "xMidYMid meet"
     });
 
+    // Soft mint-green gradient beneath the sales revenue line.
+    const chartDefs = makeSvgElement("defs");
+    const salesGradient = makeSvgElement("linearGradient", {
+      id: "dukapulse-sales-mint-gradient",
+      x1: "0",
+      y1: "0",
+      x2: "0",
+      y2: "1"
+    });
+
+    salesGradient.appendChild(makeSvgElement("stop", {
+      offset: "0%",
+      "stop-color": "#8DFFC9",
+      "stop-opacity": "0.34"
+    }));
+
+    salesGradient.appendChild(makeSvgElement("stop", {
+      offset: "100%",
+      "stop-color": "#8DFFC9",
+      "stop-opacity": "0"
+    }));
+
+    chartDefs.appendChild(salesGradient);
+    svg.appendChild(chartDefs);
+
     // Financial scale and horizontal guides.
     for (let i = 0; i <= 4; i++) {
       const value = maxValue - valueRange * i / 4;
@@ -3617,6 +3642,37 @@ async function loadBusinessIntelligence() {
       if (currentSegment.length) validSegments.push(currentSegment);
 
       validSegments.forEach(segment => {
+        // Add a fading mint-green area only beneath sales revenue.
+        if (item.field === "sales" && segment.length > 1) {
+          const first = segment[0];
+          const last = segment[segment.length - 1];
+
+          const areaPath =
+            smoothPath(segment) +
+            ` L ${last.x} ${bottom} L ${first.x} ${bottom} Z`;
+
+          svg.appendChild(makeSvgElement("path", {
+            d: areaPath,
+            fill: "url(#dukapulse-sales-mint-gradient)",
+            stroke: "none",
+            "pointer-events": "none"
+          }));
+        }
+
+        // Subtle mint glow behind the original sales line.
+        if (item.field === "sales") {
+          svg.appendChild(makeSvgElement("path", {
+            d: smoothPath(segment),
+            fill: "none",
+            stroke: "#8DFFC9",
+            "stroke-width": "7",
+            "stroke-opacity": "0.20",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "pointer-events": "none"
+          }));
+        }
+
         svg.appendChild(makeSvgElement("path", {
           d: smoothPath(segment),
           fill: "none",
