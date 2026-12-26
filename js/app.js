@@ -1616,6 +1616,8 @@ document.getElementById("register-form").addEventListener("submit", async event 
     return;
   }
 
+  const registerMessage = document.getElementById("register-message");
+  registerMessage.classList.remove("confirmation-success");
   showMessage("register-message", "Creating your account...");
 
   try {
@@ -1631,12 +1633,22 @@ document.getElementById("register-form").addEventListener("submit", async event 
       }
     });
 
-    showMessage(
-      "register-message",
-      error
-        ? error.message
-        : "Account created. Check your email for confirmation."
-    );
+    if (error) {
+      showMessage("register-message", error.message);
+    } else {
+      registerMessage.replaceChildren();
+
+      const heading = document.createElement("strong");
+      heading.className = "confirmation-heading";
+      heading.textContent = "CHECK YOUR EMAIL!";
+
+      const instruction = document.createElement("span");
+      instruction.className = "confirmation-instruction";
+      instruction.textContent = "Click the confirmation link to activate your account.";
+
+      registerMessage.append(heading, instruction);
+      registerMessage.classList.add("confirmation-success");
+    }
   } catch (error) {
     showMessage("register-message", "Registration failed. Please try again.");
     console.error(error);
