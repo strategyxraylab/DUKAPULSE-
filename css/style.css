@@ -10074,3 +10074,38 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     border-radius: 15px;
   }
 }
+
+
+/* DUKAPULSE EMAIL VERIFICATION SCREEN */
+#verification-view {
+  text-align: center;
+}
+
+#verification-view .verification-mark {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 22px;
+  border: 1px solid rgba(32, 240, 174, .35);
+  border-radius: 50%;
+  background: rgba(32, 240, 174, .10);
+  color: #20f0ae;
+  font-size: 42px;
+  font-weight: 700;
+  box-shadow: 0 0 32px rgba(32, 240, 174, .12);
+}
+
+#verification-view h2 {
+  margin-top: 14px;
+}
+
+#verification-view .message {
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+}
+
+#verification-continue-button {
+  width: 100%;
+  margin-top: 12px;
+}

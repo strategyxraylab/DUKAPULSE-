@@ -3,6 +3,7 @@
 */
 
 const SUPABASE_URL = "https://lkprnkuvepywmfnmtxqj.supabase.co";
+const EMAIL_CONFIRMATION_RETURN = new URLSearchParams(window.location.search).get("email-confirmation") === "1";
 const SUPABASE_ANON_KEY = "sb_publishable_25QiWzrD9BBoooeRDFpj4A_z0Hknzkj";
 
 let supabaseClient = null;
@@ -121,7 +122,7 @@ window.addEventListener("online", () => {
   }
 });
 
-const views = ["login", "register", "forgot", "reset", "subscription"];
+const views = ["login", "register", "forgot", "reset", "subscription", "verification"];
 
 function showView(viewName) {
   views.forEach(name => {
@@ -1622,6 +1623,7 @@ document.getElementById("register-form").addEventListener("submit", async event 
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}?email-confirmation=1`,
         data: {
           full_name: fullName,
           business_name: businessName
@@ -1730,6 +1732,42 @@ document.getElementById("logout-button").addEventListener("click", async () => {
 
 // RESTORE SESSION AND LISTEN FOR AUTH CHANGES
 let passwordRecoveryMode = false;
+let verifiedEmailSession = false;
+
+const verificationContinueButton = document.getElementById("verification-continue-button");
+
+verificationContinueButton.addEventListener("click", async () => {
+  const wasVerified = verifiedEmailSession;
+
+  if (wasVerified && supabaseClient) {
+    verificationContinueButton.disabled = true;
+
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showMessage("verification-message", "Your email is verified, but sign-out failed. Please try again.");
+        verificationContinueButton.disabled = false;
+        return;
+      }
+    } catch (error) {
+      console.error("Verification sign-out failed:", error);
+      showMessage("verification-message", "Could not continue safely. Please try again.");
+      verificationContinueButton.disabled = false;
+      return;
+    }
+  }
+
+  verifiedEmailSession = false;
+  showAuthScreen("login");
+
+  showMessage(
+    "login-message",
+    wasVerified
+      ? "Your email verification is complete. Please sign in."
+      : "Your email has not been verified. Request a new confirmation email before signing in."
+  );
+});
 
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((event, session) => {
@@ -1747,6 +1785,31 @@ if (supabaseClient) {
   });
 
   supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (EMAIL_CONFIRMATION_RETURN) {
+      // Supabase has now had the opportunity to process the confirmation callback.
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      const user = data?.session?.user;
+      const title = document.getElementById("verification-title");
+      const description = document.getElementById("verification-description");
+
+      if (!error && user?.email_confirmed_at) {
+        verifiedEmailSession = true;
+        title.textContent = "Email Verified Successfully";
+        description.textContent = "Your DUKAPULSE account email has been confirmed.";
+        showMessage("verification-message", `Verified email: ${user.email || "your account"}`);
+      } else {
+        verifiedEmailSession = false;
+        title.textContent = "Verification Could Not Be Completed";
+        description.textContent = "This confirmation link may have expired or is invalid. Please request a new confirmation email.";
+        showMessage("verification-message", "Your email has not been verified through this link.");
+        if (error) console.error("Email confirmation session error:", error.message);
+      }
+
+      showAuthScreen("verification");
+      return;
+    }
+
     if (error) {
       console.error("Session check failed:", error.message);
       showAuthScreen("login");
