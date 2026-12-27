@@ -318,6 +318,16 @@
       <button class="nav-link" type="button" data-section="reports-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg><span>Reports</span></button>
       <button class="nav-link" type="button" data-section="debtors-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m-3-3h6"/></svg><span>Debtors</span></button>
       <button class="nav-link" type="button" data-section="documents-view"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Documents</span></button>
+
+      <button class="nav-link admin-dashboard-nav-link"
+        id="admin-dashboard-nav-link" type="button"
+        data-section="admin-dashboard-view" hidden>
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <path d="M8 8h8M8 12h8M8 16h5"/>
+        </svg>
+        <span>Admin Dashboard</span>
+      </button>
     </nav>
 
     <main class="dashboard-content">
@@ -1385,6 +1395,110 @@
           </div>
         </div>
       </section>
+
+
+<section id="admin-dashboard-view" class="workspace-section hidden">
+  <div class="admin-dashboard">
+
+    <div class="admin-dashboard-heading">
+      <div>
+        <span class="eyebrow green">DUKAPULSE ADMINISTRATION</span>
+        <h1>Subscription Dashboard</h1>
+        <p>Monitor registered businesses, subscription access and expiry dates.</p>
+      </div>
+      <button type="button" class="primary-button"
+        id="admin-subscription-refresh">Refresh dashboard</button>
+    </div>
+
+    <p id="admin-subscription-message" class="settings-message"
+      role="status">Subscription records will appear here.</p>
+
+    <div class="admin-subscription-stats">
+      <article class="admin-subscription-stat">
+        <span>Total businesses</span>
+        <strong id="admin-total-businesses">—</strong>
+        <small>Registered business accounts</small>
+      </article>
+      <article class="admin-subscription-stat">
+        <span>Active subscriptions</span>
+        <strong id="admin-active-subscriptions">—</strong>
+        <small>Currently paid and valid</small>
+      </article>
+      <article class="admin-subscription-stat">
+        <span>Free trials</span>
+        <strong id="admin-trial-subscriptions">—</strong>
+        <small>Currently within trial period</small>
+      </article>
+      <article class="admin-subscription-stat">
+        <span>Expired accounts</span>
+        <strong id="admin-expired-subscriptions">—</strong>
+        <small>Subscription period has ended</small>
+      </article>
+      <article class="admin-subscription-stat">
+        <span>Pending payments</span>
+        <strong id="admin-pending-subscriptions">—</strong>
+        <small>Awaiting administrator review</small>
+      </article>
+      <article class="admin-subscription-stat admin-stat-warning">
+        <span>Expiring within 3 days</span>
+        <strong id="admin-expiring-subscriptions">—</strong>
+        <small>Active subscriptions and trials</small>
+      </article>
+    </div>
+
+    <div class="admin-subscription-toolbar">
+      <div>
+        <h2>Business subscription register</h2>
+        <p>Review each business, account owner and subscription expiry.</p>
+      </div>
+      <button type="button" class="secondary-button"
+        id="admin-open-payment-reviews">Open payment reviews</button>
+    </div>
+
+    <div class="admin-subscription-filters">
+      <label>
+        Search businesses
+        <input type="search" id="admin-subscription-search"
+          placeholder="Business name or owner email">
+      </label>
+      <label>
+        Filter accounts
+        <select id="admin-subscription-filter">
+          <option value="all">All accounts</option>
+          <option value="active">Active subscriptions</option>
+          <option value="trial">Free trials</option>
+          <option value="expired">Expired accounts</option>
+          <option value="none">No subscription</option>
+          <option value="expiring">Expiring within 3 days</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="admin-subscription-table-wrap">
+      <table class="admin-subscription-table">
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Account owner</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Expiry date</th>
+            <th>Time remaining</th>
+          </tr>
+        </thead>
+        <tbody id="admin-subscription-table-body">
+          <tr><td colspan="6">Loading subscription records...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="admin-subscription-footnote">
+      Expiry is calculated from the recorded trial end or paid subscription end.
+      Payment approval remains subject to manual M-PESA transaction verification.
+    </p>
+
+  </div>
+</section>
 
 <section id="settings-view" class="workspace-section hidden">
   <div class="settings-drawer-panel" role="dialog" aria-modal="true" aria-label="DUKAPULSE Settings">

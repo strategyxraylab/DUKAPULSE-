@@ -10228,3 +10228,211 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     transition: none;
   }
 }
+
+
+
+/* =========================================================
+   DUKAPULSE ADMIN SUBSCRIPTION DASHBOARD
+========================================================= */
+
+#admin-dashboard-nav-link[hidden] {
+  display: none !important;
+}
+
+.admin-dashboard {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.admin-dashboard-heading,
+.admin-subscription-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.admin-dashboard-heading {
+  margin-bottom: 18px;
+}
+
+.admin-dashboard-heading h1 {
+  margin: 8px 0;
+  font-size: clamp(25px, 4vw, 36px);
+  letter-spacing: -.035em;
+}
+
+.admin-dashboard-heading p,
+.admin-subscription-toolbar p {
+  margin: 0;
+  color: var(--muted-text, #8b929d);
+}
+
+.admin-subscription-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 30px;
+}
+
+.admin-subscription-stat {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.2));
+  border-radius: 16px;
+  background: var(--card-bg, rgba(255,255,255,.035));
+}
+
+.admin-subscription-stat span,
+.admin-subscription-stat small {
+  display: block;
+  color: var(--muted-text, #9299a5);
+}
+
+.admin-subscription-stat strong {
+  display: block;
+  margin: 10px 0 5px;
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-stat-warning {
+  border-color: rgba(197,164,91,.45);
+}
+
+.admin-subscription-toolbar {
+  margin: 26px 0 16px;
+}
+
+.admin-subscription-toolbar h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.admin-subscription-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.admin-subscription-filters label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-subscription-filters input,
+.admin-subscription-filters select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: 10px;
+  background: var(--card-bg, transparent);
+  color: var(--text-color, inherit);
+  font: inherit;
+}
+
+.admin-subscription-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, rgba(128,128,128,.2));
+  border-radius: 14px;
+  background: var(--card-bg, transparent);
+}
+
+.admin-subscription-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-subscription-table th,
+.admin-subscription-table td {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--border-color, rgba(128,128,128,.16));
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.admin-subscription-table th {
+  color: var(--muted-text, #9299a5);
+  font-size: 11px;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-subscription-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-subscription-status {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.admin-subscription-status.status-active {
+  color: #087b55;
+  background: rgba(32,180,134,.13);
+}
+
+.admin-subscription-status.status-trial {
+  color: #9a7425;
+  background: rgba(197,164,91,.15);
+}
+
+.admin-subscription-status.status-expired,
+.admin-subscription-status.status-none {
+  color: #bd6666;
+  background: rgba(189,102,102,.12);
+}
+
+.admin-subscription-status.status-other {
+  color: var(--muted-text, #9299a5);
+  background: rgba(128,128,128,.12);
+}
+
+.admin-subscription-footnote {
+  margin: 14px 0;
+  color: var(--muted-text, #9299a5);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .admin-subscription-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-subscription-stat {
+    padding: 14px;
+  }
+
+  .admin-subscription-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dashboard-heading > button,
+  .admin-subscription-toolbar > button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-subscription-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -242,6 +242,7 @@ async function showDashboard(user) {
 
     authLayout.classList.add("hidden");
     dashboard.classList.remove("hidden");
+    syncAdminDashboardAccess();
     window.finishDukaPulseLaunch?.();
 
     loadProducts();
@@ -591,7 +592,284 @@ async function fetchSaleItemsInBatches(saleIds, selectFields) {
 }
 
 
+
+// =========================================================
+// DUKAPULSE ADMINISTRATOR SUBSCRIPTION DASHBOARD
+// Data is supplied by the protected Supabase RPC.
+// =========================================================
+
+let adminSubscriptionRows = [];
+let adminSubscriptionClock = null;
+
+function adminSubscriptionDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-KE", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function adminSubscriptionExpiry(row) {
+  return row.subscription_expires_at ||
+    (row.subscription_status === "trialing"
+      ? row.trial_ends_at
+      : row.current_period_end) ||
+    row.trial_ends_at ||
+    row.current_period_end ||
+    null;
+}
+
+function adminSubscriptionState(row, now = Date.now()) {
+  if (!row.subscription_id) return "none";
+
+  const expiry = adminSubscriptionExpiry(row);
+  const expiryTime = expiry ? new Date(expiry).getTime() : NaN;
+
+  if (Number.isFinite(expiryTime) && expiryTime <= now) {
+    return "expired";
+  }
+
+  if (row.subscription_status === "trialing") return "trial";
+  if (row.subscription_status === "active") return "active";
+  if (row.subscription_status === "expired") return "expired";
+
+  return "other";
+}
+
+function adminSubscriptionRemaining(value, now = Date.now()) {
+  if (!value) return "No expiry recorded";
+
+  const expiry = new Date(value).getTime();
+  if (!Number.isFinite(expiry)) return "Invalid expiry date";
+
+  const difference = expiry - now;
+  if (difference <= 0) return "Expired";
+
+  const hours = Math.ceil(difference / 3600000);
+  if (hours < 24) return `${hours} hours left`;
+
+  const days = Math.ceil(difference / 86400000);
+  return `${days} days left`;
+}
+
+function adminSubscriptionCell(value) {
+  const cell = document.createElement("td");
+  cell.textContent = value || "—";
+  return cell;
+}
+
+function renderAdminSubscriptionDashboard() {
+  const body = document.getElementById("admin-subscription-table-body");
+  if (!body) return;
+
+  const now = Date.now();
+  const rows = adminSubscriptionRows.map(row => ({
+    row,
+    state: adminSubscriptionState(row, now),
+    expiry: adminSubscriptionExpiry(row)
+  }));
+
+  const expiring = rows.filter(item => {
+    if (item.state !== "active" && item.state !== "trial") return false;
+    if (!item.expiry) return false;
+
+    const time = new Date(item.expiry).getTime();
+    return time > now && time <= now + 3 * 86400000;
+  });
+
+  const counts = {
+    active: rows.filter(item => item.state === "active").length,
+    trial: rows.filter(item => item.state === "trial").length,
+    expired: rows.filter(item => item.state === "expired").length
+  };
+
+  document.getElementById("admin-total-businesses").textContent =
+    String(rows.length);
+  document.getElementById("admin-active-subscriptions").textContent =
+    String(counts.active);
+  document.getElementById("admin-trial-subscriptions").textContent =
+    String(counts.trial);
+  document.getElementById("admin-expired-subscriptions").textContent =
+    String(counts.expired);
+  document.getElementById("admin-expiring-subscriptions").textContent =
+    String(expiring.length);
+
+  const search = (
+    document.getElementById("admin-subscription-search")?.value || ""
+  ).trim().toLowerCase();
+
+  const filter =
+    document.getElementById("admin-subscription-filter")?.value || "all";
+
+  const filtered = rows.filter(item => {
+    const row = item.row;
+    const searchable = [
+      row.business_name,
+      row.owner_email
+    ].join(" ").toLowerCase();
+
+    if (search && !searchable.includes(search)) return false;
+
+    if (filter === "expiring") {
+      return expiring.some(entry => entry.row.business_id === row.business_id);
+    }
+
+    if (filter !== "all" && item.state !== filter) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    const aTime = a.expiry ? new Date(a.expiry).getTime() : Infinity;
+    const bTime = b.expiry ? new Date(b.expiry).getTime() : Infinity;
+    return aTime - bTime;
+  });
+
+  body.replaceChildren();
+
+  if (!filtered.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.textContent = "No matching business subscription records.";
+    tr.appendChild(td);
+    body.appendChild(tr);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const row = item.row;
+    const tr = document.createElement("tr");
+
+    const statusLabels = {
+      active: "ACTIVE",
+      trial: "FREE TRIAL",
+      expired: "EXPIRED",
+      none: "NO SUBSCRIPTION",
+      other: String(row.subscription_status || "UNKNOWN").toUpperCase()
+    };
+
+    tr.append(
+      adminSubscriptionCell(row.business_name || "Unnamed business"),
+      adminSubscriptionCell(row.owner_email || "Email unavailable")
+    );
+
+    const statusCell = document.createElement("td");
+    const status = document.createElement("span");
+    status.className = `admin-subscription-status status-${item.state}`;
+    status.textContent = statusLabels[item.state] || "UNKNOWN";
+    statusCell.appendChild(status);
+    tr.appendChild(statusCell);
+
+    const startDate = row.subscription_status === "trialing"
+      ? row.trial_started_at
+      : row.current_period_start;
+
+    tr.append(
+      adminSubscriptionCell(adminSubscriptionDate(
+        startDate || row.business_created_at
+      )),
+      adminSubscriptionCell(adminSubscriptionDate(item.expiry)),
+      adminSubscriptionCell(
+        item.state === "none"
+          ? "Not subscribed"
+          : adminSubscriptionRemaining(item.expiry, now)
+      )
+    );
+
+    body.appendChild(tr);
+  });
+}
+
+async function loadAdminSubscriptionOverview() {
+  if (!isDukaPulseAdministrator() || !supabaseClient) return;
+
+  const message = document.getElementById("admin-subscription-message");
+  if (!message) return;
+
+  message.textContent = "Loading business subscriptions...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "admin_list_subscription_overview"
+    );
+
+    if (error) throw error;
+
+    adminSubscriptionRows = data || [];
+    renderAdminSubscriptionDashboard();
+
+    try {
+      const paymentResult = await supabaseClient.rpc(
+        "admin_list_subscription_payments"
+      );
+
+      if (paymentResult.error) throw paymentResult.error;
+
+      const pendingCount = (paymentResult.data || []).filter(
+        payment => payment.status === "pending"
+      ).length;
+
+      document.getElementById("admin-pending-subscriptions").textContent =
+        String(pendingCount);
+    } catch (paymentError) {
+      console.error("Admin pending payment count failed:", paymentError);
+      document.getElementById("admin-pending-subscriptions").textContent = "—";
+    }
+
+    message.textContent =
+      `Subscription register updated. ${adminSubscriptionRows.length} business account(s) found.`;
+
+    if (!adminSubscriptionClock) {
+      adminSubscriptionClock = window.setInterval(
+        renderAdminSubscriptionDashboard,
+        60000
+      );
+    }
+  } catch (error) {
+    console.error("Admin subscription dashboard failed:", error);
+    message.textContent =
+      error.message || "Could not load subscription records.";
+  }
+}
+
+document.getElementById("admin-subscription-refresh")?.addEventListener(
+  "click",
+  loadAdminSubscriptionOverview
+);
+
+document.getElementById("admin-subscription-search")?.addEventListener(
+  "input",
+  renderAdminSubscriptionDashboard
+);
+
+document.getElementById("admin-subscription-filter")?.addEventListener(
+  "change",
+  renderAdminSubscriptionDashboard
+);
+
+document.getElementById("admin-open-payment-reviews")?.addEventListener(
+  "click",
+  () => document.getElementById("settings-menu-button")?.click()
+);
+
+function syncAdminDashboardAccess() {
+  const adminLink = document.getElementById("admin-dashboard-nav-link");
+  if (adminLink) {
+    adminLink.hidden = !isDukaPulseAdministrator();
+  }
+}
+
 function showWorkspaceSection(sectionId) {
+  if (
+    sectionId === "admin-dashboard-view" &&
+    !isDukaPulseAdministrator()
+  ) {
+    sectionId = "dashboard-home";
+  }
+
   document.querySelectorAll(".workspace-section").forEach(section => {
     section.classList.toggle("hidden", section.id !== sectionId);
   });
@@ -611,6 +889,7 @@ function showWorkspaceSection(sectionId) {
   if (sectionId === "reports-view") loadReports();
   if (sectionId === "debtors-view") loadDebtors();
   if (sectionId === "documents-view") loadInvoiceWorkspace();
+  if (sectionId === "admin-dashboard-view") loadAdminSubscriptionOverview();
 }
 
 document.querySelectorAll("[data-section]").forEach(button => {
