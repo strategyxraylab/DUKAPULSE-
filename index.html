@@ -175,16 +175,34 @@
 
 
         <div id="verification-view" class="hidden">
-          <div class="verification-mark" aria-hidden="true">✓</div>
+          <div class="verification-mark verification-pending" id="verification-mark"
+               role="img" aria-label="Checking verification status">
+            <span class="verification-mark-inner">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M24 5 39 11v11c0 10-6.5 17-15 21C15.5 39 9 32 9 22V11L24 5Z"/>
+                <path class="verification-symbol" d="M24 15v11"/>
+                <circle class="verification-symbol" cx="24" cy="32" r="1"/>
+              </svg>
+            </span>
+          </div>
           <span class="eyebrow green">DUKAPULSE ACCOUNT SECURITY</span>
           <h2 id="verification-title">Checking your email verification</h2>
           <p id="verification-description" class="subheading">
             Please wait while we confirm your account.
           </p>
           <p id="verification-message" class="message" aria-live="polite"></p>
-          <button id="verification-continue-button" class="primary-button" type="button">
-            Continue to Sign In <span>→</span>
-          </button>
+
+          <div id="verification-resend-panel" class="verification-resend-panel hidden">
+            <label for="verification-resend-email">Registration email address</label>
+            <input id="verification-resend-email" type="email"
+                   autocomplete="email" placeholder="you@example.com">
+            <button id="verification-resend-button" class="primary-button"
+                    type="button">Resend Confirmation Email <span>→</span></button>
+            <p id="verification-resend-message" class="message" aria-live="polite"></p>
+          </div>
+
+          <button id="verification-continue-button" class="primary-button"
+                  type="button">Back to Sign In <span>→</span></button>
         </div>
 
         <div id="subscription-view" class="hidden">

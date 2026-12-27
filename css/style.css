@@ -10138,3 +10138,93 @@ body.dark-theme #dashboard-view .stock-bar-fill {
   font-weight: 600;
   line-height: 1.5;
 }
+
+
+/* DUKAPULSE MODERN EMAIL VERIFICATION STATES */
+#verification-view .verification-mark {
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: relative;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+
+#verification-view .verification-mark-inner {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: rgba(255,255,255,.035);
+}
+
+#verification-view .verification-mark svg {
+  width: 43px;
+  height: 43px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#verification-view .verification-symbol {
+  stroke: currentColor;
+}
+
+#verification-view .verification-success {
+  color: #20E6A0;
+  background: rgba(32,230,160,.10);
+  box-shadow: 0 0 36px rgba(32,230,160,.15);
+}
+
+#verification-view .verification-error {
+  color: #FF7777;
+  background: rgba(239,68,68,.10);
+  box-shadow: 0 0 36px rgba(239,68,68,.13);
+}
+
+#verification-view .verification-pending {
+  color: #C5A45B;
+  background: rgba(197,164,91,.10);
+  animation: verification-pulse 1.8s ease-in-out infinite;
+}
+
+#verification-view .verification-resend-panel {
+  margin: 22px 0 12px;
+  padding: 18px;
+  border: 1px solid rgba(239,68,68,.22);
+  border-radius: 16px;
+  background: rgba(239,68,68,.045);
+  text-align: left;
+}
+
+#verification-view .verification-resend-panel label {
+  display: block;
+  margin-bottom: 9px;
+}
+
+#verification-resend-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+#verification-resend-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@keyframes verification-pulse {
+  50% { box-shadow: 0 0 30px rgba(197,164,91,.22); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #verification-view .verification-mark {
+    animation: none;
+    transition: none;
+  }
+}

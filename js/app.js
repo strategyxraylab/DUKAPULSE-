@@ -1747,6 +1747,87 @@ let passwordRecoveryMode = false;
 let verifiedEmailSession = false;
 
 const verificationContinueButton = document.getElementById("verification-continue-button");
+const verificationMark = document.getElementById("verification-mark");
+const verificationResendPanel = document.getElementById("verification-resend-panel");
+const verificationResendButton = document.getElementById("verification-resend-button");
+const verificationResendEmail = document.getElementById("verification-resend-email");
+
+function setVerificationState(state) {
+  const icons = {
+    pending: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5 39 11v11c0 10-6.5 17-15 21C15.5 39 9 32 9 22V11L24 5Z"/>
+      <path class="verification-symbol" d="M24 15v11"/>
+      <circle class="verification-symbol" cx="24" cy="32" r="1"/>
+    </svg>`,
+    success: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5 39 11v11c0 10-6.5 17-15 21C15.5 39 9 32 9 22V11L24 5Z"/>
+      <path class="verification-symbol" d="m15 24 6 6 12-13"/>
+    </svg>`,
+    error: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5 39 11v11c0 10-6.5 17-15 21C15.5 39 9 32 9 22V11L24 5Z"/>
+      <path class="verification-symbol" d="M24 15v12"/>
+      <circle class="verification-symbol" cx="24" cy="32" r="1"/>
+    </svg>`
+  };
+
+  verificationMark.className = `verification-mark verification-${state}`;
+  verificationMark.innerHTML = `<span class="verification-mark-inner">${icons[state]}</span>`;
+  verificationMark.setAttribute("aria-label",
+    state === "success" ? "Email verified successfully" :
+    state === "error" ? "Email verification failed" :
+    "Checking verification status"
+  );
+
+  verificationResendPanel.classList.toggle("hidden", state !== "error");
+  verificationContinueButton.textContent =
+    state === "success" ? "Continue to Sign In →" : "Back to Sign In →";
+}
+
+
+
+verificationResendButton.addEventListener("click", async () => {
+  const email = verificationResendEmail.value.trim();
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMessage("verification-resend-message", "Please enter a valid registration email address.");
+    return;
+  }
+
+  if (!supabaseClient || !navigator.onLine) {
+    showMessage("verification-resend-message",
+      "Please check your internet connection and try again.");
+    return;
+  }
+
+  verificationResendButton.disabled = true;
+  verificationResendButton.textContent = "Sending confirmation email...";
+
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}?email-confirmation=1`
+      }
+    });
+
+    if (error) {
+      showMessage("verification-resend-message",
+        error.message || "Could not resend the confirmation email.");
+    } else {
+      showMessage("verification-resend-message",
+        "Confirmation request submitted. Check your inbox and spam folder.");
+    }
+  } catch (error) {
+    console.error("Confirmation resend failed:", error);
+    showMessage("verification-resend-message",
+      "Unable to send the email. Please try again.");
+  } finally {
+    verificationResendButton.disabled = false;
+    verificationResendButton.innerHTML =
+      'Resend Confirmation Email <span>→</span>';
+  }
+});
 
 verificationContinueButton.addEventListener("click", async () => {
   const wasVerified = verifiedEmailSession;
@@ -1807,11 +1888,13 @@ if (supabaseClient) {
 
       if (!error && user?.email_confirmed_at) {
         verifiedEmailSession = true;
+        setVerificationState("success");
         title.textContent = "Email Verified Successfully";
         description.textContent = "Your DUKAPULSE account email has been confirmed.";
         showMessage("verification-message", `Verified email: ${user.email || "your account"}`);
       } else {
         verifiedEmailSession = false;
+        setVerificationState("error");
         title.textContent = "Verification Could Not Be Completed";
         description.textContent = "This confirmation link may have expired or is invalid. Please request a new confirmation email.";
         showMessage("verification-message", "Your email has not been verified through this link.");
