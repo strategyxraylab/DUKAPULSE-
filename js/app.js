@@ -213,6 +213,39 @@ async function showDashboard(user) {
   const statusElement = document.getElementById("dashboard-business-status");
 
   currentUser = user;
+
+  const isAdministratorAccount =
+    String(user.email || "").trim().toLowerCase() ===
+    DUKAPULSE_ADMIN_EMAIL;
+
+  if (isAdministratorAccount && !adminFreshAuthentication) {
+    currentBusinessRecord = null;
+    authLayout.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    showView("login");
+
+    const emailInput = document.getElementById("login-email");
+    const passwordInput = document.getElementById("login-password");
+
+    if (emailInput) {
+      emailInput.value = user.email || "";
+      emailInput.setAttribute("autocomplete", "off");
+    }
+
+    if (passwordInput) {
+      passwordInput.value = "";
+      passwordInput.setAttribute("autocomplete", "off");
+    }
+
+    showMessage(
+      "login-message",
+      "Administrator sign-in required. Enter your email and password to continue."
+    );
+
+    window.finishDukaPulseLaunch?.();
+    return;
+  }
+
   authLayout.classList.remove("hidden");
   dashboard.classList.add("hidden");
   showView("login");
@@ -222,11 +255,7 @@ async function showDashboard(user) {
     const business = await getBusinessRecord(user);
     currentBusinessRecord = business;
 
-    const isAdministrator =
-      String(user.email || "").trim().toLowerCase() ===
-      "mithamocharles420@gmail.com";
-
-    if (!isAdministrator) {
+    if (!isAdministratorAccount) {
       const hasAccess = await checkSubscriptionAccess(business);
 
       if (!hasAccess) {
@@ -264,6 +293,11 @@ function showMessage(id, message) {
 
 let currentUser = null;
 let currentBusinessRecord = null;
+
+// Administrator must authenticate again after every page reload.
+let adminFreshAuthentication = false;
+
+const DUKAPULSE_ADMIN_EMAIL = "mithamocharles420@gmail.com";
 
 // ======================================
 // DUKAPULSE_SUBSCRIPTION_GATE_V1
@@ -992,8 +1026,11 @@ buildSettingsAccordion();
 
 
 function isDukaPulseAdministrator() {
-  return (currentUser?.email || "").toLowerCase() ===
-    "mithamocharles420@gmail.com";
+  return (
+    adminFreshAuthentication &&
+    (currentUser?.email || "").trim().toLowerCase() ===
+      DUKAPULSE_ADMIN_EMAIL
+  );
 }
 
 function adminPaymentElement(tag, className, content) {
@@ -1858,6 +1895,17 @@ document.getElementById("login-form").addEventListener("submit", async event => 
       password
     });
 
+    // Never retain the entered password in the form.
+    document.getElementById("login-password").value = "";
+
+    // A new successful password login unlocks only the administrator account.
+    adminFreshAuthentication = Boolean(
+      !error &&
+      data?.user &&
+      String(data.user.email || "").trim().toLowerCase() ===
+        DUKAPULSE_ADMIN_EMAIL
+    );
+
     if (error) {
       showMessage("login-message", error.message);
       return;
@@ -2153,6 +2201,7 @@ if (supabaseClient) {
 
     if (event === "SIGNED_OUT") {
       passwordRecoveryMode = false;
+      adminFreshAuthentication = false;
       currentUser = null;
       currentBusinessRecord = null;
       showAuthScreen("login");
