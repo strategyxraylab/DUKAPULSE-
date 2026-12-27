@@ -16,6 +16,34 @@ if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
 }
 
 
+async function getAdminAuthDiagnostic() {
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) return "Session check failed.";
+
+    const token = data?.session?.access_token;
+    if (!token) return "No active session.";
+
+    const part = token.split(".")[1];
+    const payload = JSON.parse(
+      atob(part.replace(/-/g, "+").replace(/_/g, "/"))
+    );
+
+    const authTime = Number(payload.auth_time || 0);
+    const issuedAt = Number(payload.iat || 0);
+    const now = Math.floor(Date.now() / 1000);
+
+    return [
+      `auth_time: ${authTime}`,
+      `iat: ${issuedAt}`,
+      `current_time: ${now}`,
+      `authentication_age_seconds: ${authTime ? now - authTime : "unavailable"}`
+    ].join(" | ");
+  } catch {
+    return "Could not read session timestamps.";
+  }
+}
+
 // ======================================
 // DUKAPULSE SMART OFFLINE EXPERIENCE
 // ======================================
@@ -865,8 +893,10 @@ async function loadAdminSubscriptionOverview() {
     }
   } catch (error) {
     console.error("Admin subscription dashboard failed:", error);
+    const authDiagnostic = await getAdminAuthDiagnostic();
     message.textContent =
-      error.message || "Could not load subscription records.";
+      (error.message || "Could not load subscription records.") +
+      "\nSession diagnostic: " + authDiagnostic;
   }
 }
 
