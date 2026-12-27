@@ -242,6 +242,7 @@ async function showDashboard(user) {
 
     authLayout.classList.add("hidden");
     dashboard.classList.remove("hidden");
+    window.dispatchEvent(new Event("dukapulse:business-ready"));
     syncAdminDashboardAccess();
     window.finishDukaPulseLaunch?.();
 
@@ -2152,6 +2153,8 @@ if (supabaseClient) {
 
     if (event === "SIGNED_OUT") {
       passwordRecoveryMode = false;
+      currentUser = null;
+      currentBusinessRecord = null;
       showAuthScreen("login");
     }
   });
