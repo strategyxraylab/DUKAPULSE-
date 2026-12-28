@@ -10436,3 +10436,35 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================
+   DUKAPULSE AUTH BACKGROUND — NEW ARTWORK
+========================================== */
+
+@media (min-width: 761px) {
+  .brand-panel {
+    justify-content: center;
+    background-color: #050b08;
+    background-image:
+      linear-gradient(rgba(2, 10, 6, .08), rgba(2, 10, 6, .08)),
+      url("../assets/images/dukapulse-auth-background.webp");
+    background-position: center;
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+  }
+
+  .brand-panel > * {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .mobile-showcase img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+}
