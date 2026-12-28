@@ -1103,7 +1103,7 @@ form input::placeholder {
 }
 
 .report-card:nth-child(5) {
-  background: #f8faf9;
+  background: var(--white);
 }
 
 @media (max-width: 700px) {
