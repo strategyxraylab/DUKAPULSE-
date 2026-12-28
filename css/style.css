@@ -11143,3 +11143,33 @@ body.dark-theme #dashboard-view .stock-bar-fill {
       0 0 35px rgba(25, 205, 105, .09) !important;
   }
 }
+
+/* DUKAPULSE AUTH — MOBILE READABILITY REFINEMENT */
+@media screen and (max-width: 760px) {
+  .auth-layout > .brand-panel {
+    background-position: 38% center !important;
+  }
+
+  .auth-layout .brand-message .eyebrow {
+    font-size: 7.5px !important;
+  }
+
+  .auth-layout .brand-message h1 {
+    font-size: clamp(17px, 4.6vw, 22px) !important;
+    line-height: 1.2 !important;
+  }
+
+  .auth-layout .brand-message p {
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+  }
+
+  .auth-layout .feature-list > div {
+    font-size: 8px !important;
+    line-height: 1.4 !important;
+  }
+
+  .auth-layout .brand-footer {
+    font-size: 7px !important;
+  }
+}
