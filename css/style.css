@@ -10796,6 +10796,7 @@ body.dark-theme #dashboard-view .stock-bar-fill {
 
   .auth-layout .auth-card {
     width: 100% !important;
-    max-width: 520px !important;
+    max-width: 460px !important;
+    padding: clamp(24px, 3vw, 32px) !important;
   }
 }
