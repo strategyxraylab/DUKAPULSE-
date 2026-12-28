@@ -10800,3 +10800,187 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     padding: clamp(24px, 3vw, 32px) !important;
   }
 }
+
+
+/* ==========================================
+   DUKAPULSE AUTH — HORIZONTAL MOBILE V1
+   Side-by-side branding and sign-in on phones
+========================================== */
+
+@media screen and (max-width: 760px) {
+  .auth-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, .80fr) minmax(0, 1.20fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    overflow: hidden !important;
+    background: #050b08 !important;
+  }
+
+  .auth-layout > .brand-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    padding: 13px 9px !important;
+    overflow: hidden !important;
+    background-color: #041009 !important;
+    background-image:
+      linear-gradient(180deg, rgba(2, 10, 6, .35), rgba(2, 10, 6, .72)),
+      url("../assets/images/dukapulse-auth-background.webp") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .auth-layout .brand {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin-bottom: 35px !important;
+    font-size: 10px !important;
+  }
+
+  .auth-layout .brand-icon {
+    width: 27px !important;
+    height: 27px !important;
+    font-size: 14px !important;
+  }
+
+  .auth-layout .brand-message {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .auth-layout .brand-message .eyebrow {
+    font-size: 7px !important;
+    letter-spacing: .12em !important;
+  }
+
+  .auth-layout .brand-message h1 {
+    font-size: clamp(15px, 4.3vw, 21px) !important;
+    line-height: 1.15 !important;
+    margin: 9px 0 !important;
+  }
+
+  .auth-layout .brand-message p {
+    font-size: 9px !important;
+    line-height: 1.45 !important;
+  }
+
+  .auth-layout .feature-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    margin-top: 12px !important;
+  }
+
+  .auth-layout .feature-list > div {
+    padding: 5px 6px !important;
+    font-size: 7px !important;
+    line-height: 1.3 !important;
+    border-radius: 7px !important;
+  }
+
+  .auth-layout .brand-footer {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+    font-size: 6px !important;
+    line-height: 1.4 !important;
+  }
+
+  .auth-layout > .form-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    padding: 8px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(20, 155, 82, .16), transparent 55%),
+      #050b08 !important;
+    border: 0 !important;
+    backdrop-filter: none !important;
+  }
+
+  .auth-layout .mobile-brand,
+  .auth-layout .mobile-showcase {
+    display: none !important;
+  }
+
+  .auth-layout .auth-card {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: auto 0 !important;
+    padding: 16px 11px !important;
+    border-radius: 15px !important;
+  }
+
+  .auth-layout .auth-card h1,
+  .auth-layout .auth-card h2 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -.04em !important;
+  }
+
+  .auth-layout .auth-card p {
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+  }
+
+  .auth-layout .auth-card label {
+    font-size: 9px !important;
+  }
+
+  .auth-layout .auth-card input,
+  .auth-layout .auth-card select {
+    min-width: 0 !important;
+    height: 39px !important;
+    padding: 0 8px !important;
+    font-size: 10px !important;
+    border-radius: 8px !important;
+  }
+
+  .auth-layout .auth-card button[type="submit"],
+  .auth-layout .auth-card .primary-button {
+    min-height: 39px !important;
+    padding: 8px !important;
+    font-size: 10px !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr) !important;
+  }
+
+  .auth-layout > .brand-panel {
+    padding: 10px 7px !important;
+  }
+
+  .auth-layout > .form-panel {
+    padding: 6px !important;
+  }
+
+  .auth-layout .auth-card {
+    padding: 13px 8px !important;
+  }
+
+  .auth-layout .auth-card h1,
+  .auth-layout .auth-card h2 {
+    font-size: 18px !important;
+  }
+}
