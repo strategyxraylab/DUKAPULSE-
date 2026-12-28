@@ -11083,3 +11083,63 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     max-width: 440px !important;
   }
 }
+
+/* ==========================================
+   DUKAPULSE AUTH — FINAL SHARED BACKGROUND FIX
+========================================== */
+
+@media screen and (min-width: 761px) {
+  .auth-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr) !important;
+    background-color: #030a06 !important;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(2, 10, 6, .42),
+        rgba(2, 10, 6, .28) 48%,
+        rgba(2, 10, 6, .62)
+      ),
+      url("../assets/images/dukapulse-auth-background.webp") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .auth-layout > .brand-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  .auth-layout > .brand-panel > * {
+    display: block !important;
+  }
+
+  .auth-layout > .brand-panel::before {
+    background: transparent !important;
+  }
+
+  .auth-layout > .form-panel {
+    background: rgba(2, 12, 7, .46) !important;
+    border-left: 1px solid rgba(105, 235, 151, .18) !important;
+    backdrop-filter: blur(5px) !important;
+    -webkit-backdrop-filter: blur(5px) !important;
+  }
+
+  .auth-layout .auth-card {
+    width: min(100%, 420px) !important;
+    max-width: 420px !important;
+    background: linear-gradient(
+      145deg,
+      rgba(5, 27, 15, .94),
+      rgba(2, 13, 8, .96)
+    ) !important;
+    border: 1px solid rgba(63, 218, 119, .24) !important;
+    box-shadow:
+      0 20px 65px rgba(0, 0, 0, .42),
+      0 0 35px rgba(25, 205, 105, .09) !important;
+  }
+}
