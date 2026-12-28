@@ -10563,3 +10563,138 @@ body.dark-theme #dashboard-view .stock-bar-fill {
     padding: 22px 17px !important;
   }
 }
+
+
+/* ==========================================
+   DUKAPULSE AUTH — DESKTOP FULLSCREEN V1
+   Full-screen retail image with overlay content
+========================================== */
+
+@media screen and (min-width: 761px) {
+  .auth-layout {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(390px, .9fr) !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    background-color: #041009 !important;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(2, 10, 6, .48) 0%,
+        rgba(2, 10, 6, .35) 42%,
+        rgba(2, 10, 6, .76) 100%
+      ),
+      url("../assets/images/dukapulse-auth-background.webp") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .auth-layout > .brand-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: 100vh !important;
+    padding: clamp(35px, 5vw, 76px) !important;
+    background: transparent !important;
+  }
+
+  .auth-layout > .brand-panel::before {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(2, 10, 6, .30),
+        rgba(2, 10, 6, .05) 55%,
+        rgba(2, 10, 6, .32)
+      ) !important;
+  }
+
+  .auth-layout > .brand-panel > * {
+    display: block !important;
+  }
+
+  .auth-layout .brand {
+    margin-bottom: clamp(55px, 11vh, 130px) !important;
+  }
+
+  .auth-layout .brand-message {
+    max-width: 610px !important;
+    margin: 0 !important;
+    padding: 25px 0 !important;
+  }
+
+  .auth-layout .brand-message .eyebrow {
+    display: inline-block !important;
+    margin-bottom: 18px !important;
+    color: #75f0a5 !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    letter-spacing: .20em !important;
+  }
+
+  .auth-layout .brand-message h1 {
+    max-width: 570px !important;
+    margin-bottom: 20px !important;
+    font-size: clamp(2.5rem, 4.5vw, 4.8rem) !important;
+    line-height: 1.06 !important;
+    text-shadow: 0 4px 25px rgba(0, 0, 0, .45) !important;
+  }
+
+  .auth-layout .brand-message p {
+    max-width: 510px !important;
+    color: #e0eee5 !important;
+    font-size: clamp(1rem, 1.25vw, 1.15rem) !important;
+    line-height: 1.8 !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .65) !important;
+  }
+
+  .auth-layout .feature-list {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-top: 25px !important;
+  }
+
+  .auth-layout .feature-list > div {
+    padding: 10px 14px !important;
+    border: 1px solid rgba(126, 239, 166, .28) !important;
+    border-radius: 999px !important;
+    color: #effff4 !important;
+    background: rgba(3, 18, 10, .62) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+
+  .auth-layout .brand-footer {
+    margin-top: auto !important;
+    padding-top: 35px !important;
+    color: #c1e5ce !important;
+    font-weight: 800 !important;
+    letter-spacing: .12em !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .65) !important;
+  }
+
+  .auth-layout > .form-panel {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100vh !important;
+    padding: clamp(25px, 4vw, 65px) !important;
+    background: rgba(3, 12, 7, .30) !important;
+    border-left: 1px solid rgba(153, 235, 178, .12) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+
+  .auth-layout .auth-card {
+    width: min(100%, 470px) !important;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(12, 34, 21, .94),
+        rgba(4, 17, 10, .96)
+      ) !important;
+    box-shadow:
+      0 28px 90px rgba(0, 0, 0, .48),
+      0 0 55px rgba(25, 205, 105, .10) !important;
+  }
+}
