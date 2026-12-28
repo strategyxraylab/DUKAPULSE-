@@ -10701,38 +10701,36 @@ body.dark-theme #dashboard-view .stock-bar-fill {
 
 
 /* ==========================================
-   DUKAPULSE AUTH — PORTRAIT DESKTOP V1
-   Desktop mode on narrow portrait screens
+   DUKAPULSE AUTH — PORTRAIT DESKTOP V2
+   Full-height side-by-side portrait layout
 ========================================== */
 
 @media screen and (min-width: 761px) and (max-aspect-ratio: 4/5) {
   .auth-layout {
-    display: flex !important;
-    flex-direction: column !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: stretch !important;
     width: 100% !important;
     min-height: 100vh !important;
     min-height: 100svh !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     background: #050b08 !important;
   }
 
   .auth-layout > .brand-panel {
     display: flex !important;
-    flex: 0 0 auto !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
     width: 100% !important;
-    min-height: 0 !important;
-    aspect-ratio: 16 / 9 !important;
-    padding: clamp(22px, 4vw, 42px) !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    aspect-ratio: auto !important;
+    padding: clamp(20px, 3vw, 38px) !important;
     overflow: hidden !important;
     background-color: #041009 !important;
     background-image:
-      linear-gradient(
-        90deg,
-        rgba(2, 10, 6, .72),
-        rgba(2, 10, 6, .22)
-      ),
+      linear-gradient(180deg, rgba(2, 10, 6, .35), rgba(2, 10, 6, .68)),
       url("../assets/images/dukapulse-auth-background.webp") !important;
     background-position: center center !important;
     background-size: cover !important;
@@ -10744,60 +10742,79 @@ body.dark-theme #dashboard-view .stock-bar-fill {
   }
 
   .auth-layout .brand {
-    margin-bottom: clamp(12px, 2vh, 25px) !important;
+    margin-bottom: clamp(24px, 5vh, 55px) !important;
   }
 
   .auth-layout .brand-message {
-    max-width: 540px !important;
+    max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
   }
 
+  .auth-layout .brand-message .eyebrow {
+    font-size: 9px !important;
+    letter-spacing: .14em !important;
+  }
+
   .auth-layout .brand-message h1 {
-    max-width: 500px !important;
-    font-size: clamp(1.8rem, 3.5vw, 2.8rem) !important;
-    line-height: 1.08 !important;
+    max-width: 100% !important;
+    font-size: clamp(20px, 2.7vw, 34px) !important;
+    line-height: 1.12 !important;
   }
 
   .auth-layout .brand-message p {
-    max-width: 470px !important;
-    font-size: clamp(.85rem, 1.5vw, 1rem) !important;
-    line-height: 1.5 !important;
+    max-width: 100% !important;
+    font-size: 12px !important;
+    line-height: 1.55 !important;
   }
 
   .auth-layout .feature-list {
+    display: flex !important;
+    flex-direction: column !important;
     gap: 7px !important;
-    margin-top: 12px !important;
+    margin-top: 15px !important;
   }
 
   .auth-layout .feature-list > div {
-    padding: 7px 10px !important;
-    font-size: .78rem !important;
+    padding: 7px 9px !important;
+    font-size: 10px !important;
   }
 
   .auth-layout .brand-footer {
     margin-top: auto !important;
-    padding-top: 12px !important;
-    font-size: .7rem !important;
+    padding-top: 15px !important;
+    font-size: 8px !important;
   }
 
   .auth-layout > .form-panel {
     display: flex !important;
-    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
     width: 100% !important;
-    min-height: auto !important;
-    padding: 28px 18px 40px !important;
-    border: 0 !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    min-height: 100svh !important;
+    padding: clamp(14px, 2vw, 28px) !important;
+    border-left: 1px solid rgba(153, 235, 178, .12) !important;
     background:
       radial-gradient(ellipse at 50% 0%, rgba(20, 155, 82, .16), transparent 55%),
       #050b08 !important;
     backdrop-filter: none !important;
   }
 
+  .auth-layout .mobile-brand,
+  .auth-layout .mobile-showcase {
+    display: none !important;
+  }
+
   .auth-layout .auth-card {
+    flex: 0 1 auto !important;
     width: 100% !important;
-    max-width: 460px !important;
-    padding: clamp(24px, 3vw, 32px) !important;
+    max-width: 440px !important;
+    margin: auto !important;
+    padding: clamp(22px, 3vw, 32px) !important;
+    border-radius: 18px !important;
   }
 }
 
