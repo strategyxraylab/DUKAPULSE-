@@ -538,7 +538,7 @@ document.getElementById("start-trial-button").addEventListener("click", async ()
   }
 });
 
-// Verify M-PESA transaction code against the administrator-registered receipt.
+// Submit an M-PESA payment report for administrator verification.
 document.getElementById("subscription-payment-form").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -559,7 +559,7 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
   button.disabled = true;
   showMessage(
     "subscription-payment-message",
-    "Verifying your M-PESA receipt securely..."
+    "Submitting your payment report for administrator review..."
   );
 
   let paymentSubmitted = false;
@@ -575,8 +575,8 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
 
     if (error) throw error;
 
-    if (!data || data.success !== true || data.status !== "approved") {
-      throw new Error("The M-PESA receipt could not be verified.");
+    if (!data || data.success !== true || data.status !== "pending") {
+      throw new Error("Your payment report could not be submitted for review.");
     }
 
     paymentSubmitted = true;
@@ -585,17 +585,15 @@ document.getElementById("subscription-payment-form").addEventListener("submit", 
 
     showMessage(
       "subscription-payment-message",
-      "M-PESA receipt verified successfully. Opening your business dashboard..."
+      "Payment report submitted successfully. Your KSh 500 payment is awaiting administrator verification. Your subscription will activate after approval."
     );
-
-    await showDashboard(currentUser);
   } catch (error) {
-    console.error("M-PESA verification failed:", error);
+    console.error("M-PESA payment report submission failed:", error);
 
-    let message = error.message || "Payment verification failed. Please try again.";
+    let message = error.message || "Payment submission failed. Please try again.";
 
     if (error.code === "23505") {
-      message = "This M-PESA receipt has already been used.";
+      message = "This M-PESA transaction code has already been submitted.";
     }
 
     showMessage("subscription-payment-message", message);
@@ -1105,22 +1103,13 @@ function renderAdminPaymentList(container, payments, pending) {
 
   payments.forEach(payment => {
     const card = adminPaymentElement("article", "admin-payment-item");
-    const heading = adminPaymentElement(
-      "div",
-      "admin-payment-item-heading"
-    );
+    const heading = adminPaymentElement("div", "admin-payment-item-heading");
 
     heading.append(
-      adminPaymentElement(
-        "strong",
-        "admin-payment-business",
-        payment.business_name || "Unnamed business"
-      ),
-      adminPaymentElement(
-        "span",
-        "admin-payment-status",
-        (payment.status || "unknown").toUpperCase()
-      )
+      adminPaymentElement("strong", "admin-payment-business",
+        payment.business_name || "Unnamed business"),
+      adminPaymentElement("span", "admin-payment-status",
+        (payment.status || "unknown").toUpperCase())
     );
 
     card.appendChild(heading);
@@ -1133,10 +1122,7 @@ function renderAdminPaymentList(container, payments, pending) {
     ];
 
     if (!pending) {
-      details.push([
-        "Reviewed",
-        formatAdminPaymentDate(payment.reviewed_at)
-      ]);
+      details.push(["Reviewed", formatAdminPaymentDate(payment.reviewed_at)]);
     }
 
     details.forEach(([label, value]) => {
@@ -1149,27 +1135,215 @@ function renderAdminPaymentList(container, payments, pending) {
     });
 
     if (pending) {
-      const actions = adminPaymentElement(
-        "div",
-        "admin-payment-actions"
+      const verification = adminPaymentElement("form", "admin-payment-verification");
+
+      const codeLabel = adminPaymentElement("label", "", "Submitted M-PESA code");
+      const codeInput = document.createElement("input");
+      codeInput.type = "text";
+      codeInput.value = payment.transaction_code || "";
+      codeInput.readOnly = true;
+      codeInput.autocomplete = "off";
+      verification.append(codeLabel, codeInput);
+
+      const phoneLabel = adminPaymentElement("label", "", "Sender phone (optional)");
+      const phoneInput = document.createElement("input");
+      phoneInput.type = "tel";
+      phoneInput.placeholder = "e.g. 07XXXXXXXX";
+      phoneInput.autocomplete = "off";
+      verification.append(phoneLabel, phoneInput);
+
+      const dateLabel = adminPaymentElement("label", "", "M-PESA transaction date and time (optional)");
+      const dateInput = document.createElement("input");
+      dateInput.type = "datetime-local";
+      verification.append(dateLabel, dateInput);
+
+      const actions = adminPaymentElement("div", "admin-payment-verification-actions");
+
+      const approve = adminPaymentElement(
+        "button", "admin-payment-approve", "Approve verified payment"
       );
+      approve.type = "submit";
 
       const reject = adminPaymentElement(
-        "button",
-        "admin-payment-reject",
-        "Reject payment"
+        "button", "admin-payment-reject", "Reject payment"
       );
       reject.type = "button";
       reject.addEventListener("click", () => {
         reviewAdminPayment(payment, "rejected");
       });
 
-      actions.appendChild(reject);
-      card.appendChild(actions);
+      actions.append(approve, reject);
+      verification.appendChild(actions);
+
+      verification.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!isDukaPulseAdministrator() || !supabaseClient) {
+          alert("Administrator access is required.");
+          return;
+        }
+
+        if (!window.confirm(
+          "Confirm that you have checked the actual M-PESA confirmation and verified code " +
+          payment.transaction_code + " for KSh 500?"
+        )) return;
+
+        let transactionAt = null;
+
+        if (dateInput.value) {
+          const parsedDate = new Date(dateInput.value);
+          if (Number.isNaN(parsedDate.getTime())) {
+            document.getElementById("admin-payment-message").textContent =
+              "Enter a valid M-PESA transaction date.";
+            return;
+          }
+          transactionAt = parsedDate.toISOString();
+        }
+
+        approve.disabled = true;
+        reject.disabled = true;
+
+        const message = document.getElementById("admin-payment-message");
+        message.textContent = "Verifying and approving the M-PESA payment...";
+
+        try {
+          const { data, error } = await supabaseClient.rpc(
+            "admin_approve_subscription_payment",
+            {
+              p_payment_id: payment.id,
+              p_receipt_code: payment.transaction_code,
+              p_sender_phone: phoneInput.value.trim() || null,
+              p_transaction_at: transactionAt
+            }
+          );
+
+          if (error) throw error;
+          if (!data || data.success !== true || data.status !== "approved") {
+            throw new Error("The payment could not be approved.");
+          }
+
+          message.textContent =
+            "Payment approved successfully. The 30-day subscription has been activated.";
+          await loadAdminSubscriptionPayments();
+        } catch (error) {
+          console.error("Payment approval failed:", error);
+          message.textContent =
+            error.message || "Payment approval failed. Please try again.";
+          approve.disabled = false;
+          reject.disabled = false;
+        }
+      });
+
+      card.appendChild(verification);
     }
 
     container.appendChild(card);
   });
+}
+
+function renderAdminNotificationList(container, notifications) {
+  container.replaceChildren();
+
+  const unread = notifications.filter(item => !item.read_at).length;
+  const count = document.getElementById("admin-notification-count");
+
+  if (count) {
+    count.textContent = unread + " unread";
+  }
+
+  if (!notifications.length) {
+    container.appendChild(adminPaymentElement(
+      "p", "settings-help", "No payment notifications yet."
+    ));
+    return;
+  }
+
+  notifications.forEach(notification => {
+    const card = adminPaymentElement(
+      "article",
+      "admin-notification-item" + (notification.read_at ? "" : " is-unread")
+    );
+
+    card.appendChild(adminPaymentElement(
+      "strong", "", notification.title || "Subscription payment notification"
+    ));
+
+    card.appendChild(adminPaymentElement(
+      "p", "", notification.message || "A customer submitted a payment report."
+    ));
+
+    card.appendChild(adminPaymentElement(
+      "p",
+      "admin-notification-meta",
+      (notification.business_name || "Unnamed business") +
+      " · " + (notification.transaction_code || "Code unavailable") +
+      " · " + formatAdminPaymentDate(notification.created_at)
+    ));
+
+    if (!notification.read_at) {
+      const markRead = adminPaymentElement(
+        "button", "admin-notification-read", "Mark as read"
+      );
+      markRead.type = "button";
+
+      markRead.addEventListener("click", async () => {
+        if (!isDukaPulseAdministrator() || !supabaseClient) return;
+
+        markRead.disabled = true;
+
+        try {
+          const { data, error } = await supabaseClient.rpc(
+            "admin_mark_subscription_notification_read",
+            { p_notification_id: notification.id }
+          );
+
+          if (error) throw error;
+          if (data !== true) {
+            throw new Error("Notification could not be marked as read.");
+          }
+
+          await loadAdminSubscriptionNotifications();
+        } catch (error) {
+          console.error("Notification update failed:", error);
+          document.getElementById("admin-payment-message").textContent =
+            error.message || "Could not update notification.";
+          markRead.disabled = false;
+        }
+      });
+
+      card.appendChild(markRead);
+    } else {
+      card.appendChild(adminPaymentElement(
+        "span", "admin-notification-meta", "Read"
+      ));
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function loadAdminSubscriptionNotifications() {
+  if (!isDukaPulseAdministrator() || !supabaseClient) return;
+
+  const container = document.getElementById("admin-notification-list");
+  if (!container) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "admin_list_subscription_notifications"
+    );
+
+    if (error) throw error;
+
+    renderAdminNotificationList(container, data || []);
+  } catch (error) {
+    console.error("Admin notification loading failed:", error);
+    container.replaceChildren(adminPaymentElement(
+      "p",
+      "settings-help",
+      error.message || "Could not load payment notifications."
+    ));
+  }
 }
 
 async function loadAdminSubscriptionPayments() {
@@ -1182,7 +1356,7 @@ async function loadAdminSubscriptionPayments() {
 
   if (!message || !pendingContainer || !reviewedContainer || !count) return;
 
-  message.textContent = "Loading subscription payments…";
+  message.textContent = "Loading subscription payments...";
 
   try {
     const { data, error } = await supabaseClient.rpc(
@@ -1198,7 +1372,6 @@ async function loadAdminSubscriptionPayments() {
     );
 
     count.textContent = String(pending.length);
-
     renderAdminPaymentList(pendingContainer, pending, true);
     renderAdminPaymentList(reviewedContainer, reviewed, false);
 
@@ -1208,89 +1381,17 @@ async function loadAdminSubscriptionPayments() {
     message.textContent =
       error.message || "Could not load subscription payments.";
   }
+
+  await loadAdminSubscriptionNotifications();
 }
 
-// Register an M-PESA receipt after checking the genuine incoming confirmation.
-document.getElementById("admin-mpesa-registration-form")?.addEventListener(
-  "submit",
-  async event => {
-    event.preventDefault();
-
-    if (!isDukaPulseAdministrator() || !supabaseClient) {
-      alert("Administrator access is required.");
-      return;
-    }
-
-    const form = event.currentTarget;
-    const receiptInput = document.getElementById("admin-mpesa-receipt-code");
-    const phoneInput = document.getElementById("admin-mpesa-sender-phone");
-    const dateInput = document.getElementById("admin-mpesa-transaction-date");
-    const button = document.getElementById("admin-mpesa-register-button");
-    const message = document.getElementById("admin-payment-message");
-
-    const receiptCode = receiptInput.value.trim().toUpperCase();
-    const senderPhone = phoneInput.value.trim();
-    const transactionDate = dateInput.value;
-
-    if (!/^[A-Z0-9]{5,32}$/.test(receiptCode)) {
-      message.textContent = "Enter a valid M-PESA receipt code.";
-      return;
-    }
-
-    let transactionAt = null;
-
-    if (transactionDate) {
-      const parsedDate = new Date(transactionDate);
-
-      if (Number.isNaN(parsedDate.getTime())) {
-        message.textContent = "Enter a valid transaction date.";
-        return;
-      }
-
-      transactionAt = parsedDate.toISOString();
-    }
-
-    button.disabled = true;
-    message.textContent = "Registering verified M-PESA receipt...";
-
-    try {
-      const { data, error } = await supabaseClient.rpc(
-        "register_mpesa_transaction",
-        {
-          p_receipt_code: receiptCode,
-          p_amount: 500,
-          p_sender_phone: senderPhone || null,
-          p_transaction_at: transactionAt
-        }
-      );
-
-      if (error) throw error;
-
-      form.reset();
-
-      message.textContent =
-        "M-PESA receipt registered successfully. It can now be verified by the customer.";
-    } catch (error) {
-      console.error("M-PESA receipt registration failed:", error);
-
-      message.textContent =
-        error.message || "Could not register the M-PESA receipt.";
-    } finally {
-      button.disabled = false;
-    }
-  }
-);
-
 async function reviewAdminPayment(payment, decision) {
-  if (!isDukaPulseAdministrator()) {
+  if (!isDukaPulseAdministrator() || !supabaseClient) {
     alert("Administrator access is required.");
     return;
   }
 
-  if (decision !== "rejected") {
-    alert("Payments are approved automatically after M-PESA receipt verification.");
-    return;
-  }
+  if (decision !== "rejected") return;
 
   if (!window.confirm(
     "Are you sure you want to reject this KSh " +
@@ -1304,34 +1405,32 @@ async function reviewAdminPayment(payment, decision) {
   message.textContent = "Processing payment rejection...";
 
   try {
-    const { data, error } = await supabaseClient
-      .from("subscription_payments")
-      .update({ status: "rejected" })
-      .eq("id", payment.id)
-      .eq("status", "pending")
-      .select("id,status")
-      .maybeSingle();
+    const { data, error } = await supabaseClient.rpc(
+      "admin_reject_subscription_payment",
+      { p_payment_id: payment.id }
+    );
 
     if (error) throw error;
-
-    if (!data) {
-      throw new Error(
-        "No payment was updated. It may already have been reviewed."
-      );
+    if (!data || data.success !== true || data.status !== "rejected") {
+      throw new Error("Payment could not be rejected. It may already have been reviewed.");
     }
 
     message.textContent = "Payment rejected successfully.";
     await loadAdminSubscriptionPayments();
   } catch (error) {
     console.error("Payment rejection failed:", error);
-    message.textContent =
-      error.message || "Payment rejection failed.";
+    message.textContent = error.message || "Payment rejection failed.";
   }
 }
 
 document.getElementById("admin-payment-refresh")?.addEventListener(
   "click",
   loadAdminSubscriptionPayments
+);
+
+document.getElementById("admin-notification-refresh")?.addEventListener(
+  "click",
+  loadAdminSubscriptionNotifications
 );
 
 function openSettingsDrawer() {

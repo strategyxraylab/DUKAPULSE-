@@ -1642,7 +1642,7 @@
         <span class="settings-card-icon">₿</span>
         <div>
           <h2>Subscription Management</h2>
-          <p>Verify M-PESA receipts and manage subscription payments.</p>
+          <p>Review customer payment reports and verify M-PESA confirmations.</p>
         </div>
       </div>
       <div class="admin-payment-summary">
@@ -1650,44 +1650,20 @@
         <button type="button" class="primary-button" id="admin-payment-refresh">Refresh payments</button>
       </div>
 
-      <form id="admin-mpesa-registration-form" class="admin-mpesa-registration-form">
-        <h3>Register verified M-PESA receipt</h3>
-        <p class="settings-help">
-          Check the actual incoming M-PESA confirmation before registering a receipt.
-          Only genuine KSh 500 transactions should be entered.
-        </p>
-
-        <label for="admin-mpesa-receipt-code">M-PESA receipt code</label>
-        <input
-          id="admin-mpesa-receipt-code"
-          type="text"
-          maxlength="32"
-          minlength="5"
-          pattern="[A-Za-z0-9]{5,32}"
-          autocomplete="off"
-          required
-        >
-
-        <label for="admin-mpesa-sender-phone">Sender phone (optional)</label>
-        <input
-          id="admin-mpesa-sender-phone"
-          type="tel"
-          autocomplete="off"
-          placeholder="e.g. 07XXXXXXXX"
-        >
-
-        <label for="admin-mpesa-transaction-date">Transaction date and time (optional)</label>
-        <input
-          id="admin-mpesa-transaction-date"
-          type="datetime-local"
-        >
-
-        <button
-          type="submit"
-          class="primary-button"
-          id="admin-mpesa-register-button"
-        >Register verified receipt</button>
-      </form>
+      <section class="admin-notification-section">
+        <div class="admin-notification-summary">
+          <div>
+            <strong id="admin-notification-count" class="admin-notification-count">0 unread</strong>
+            <span>Payment notifications</span>
+          </div>
+          <button type="button" class="secondary-button" id="admin-notification-refresh">
+            Refresh inbox
+          </button>
+        </div>
+        <div id="admin-notification-list" class="admin-notification-list">
+          <p class="settings-help">Open this section to load payment notifications.</p>
+        </div>
+      </section>
       <p id="admin-payment-message" class="settings-message" role="status"></p>
       <h3 class="admin-payment-heading">Pending payments</h3>
       <div id="admin-pending-payments" class="admin-payment-list">
@@ -1697,7 +1673,7 @@
       <div id="admin-reviewed-payments" class="admin-payment-list">
         <p class="settings-help">Reviewed payments will appear here.</p>
       </div>
-      <p class="settings-help">Verify every M-PESA transaction against the actual payment confirmation before registering it.</p>
+      <p class="settings-help">Only approve a payment after checking the actual incoming M-PESA confirmation. Customer-submitted reports are not automatic Safaricom verification.</p>
     </article>
 
     <article class="settings-card" id="settings-about">
