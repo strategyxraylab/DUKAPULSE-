@@ -922,7 +922,13 @@ document.getElementById("admin-subscription-filter")?.addEventListener(
 
 document.getElementById("admin-open-payment-reviews")?.addEventListener(
   "click",
-  () => document.getElementById("settings-menu-button")?.click()
+  () => {
+    const panel = document.getElementById("admin-payment-management");
+    if (!panel || !isDukaPulseAdministrator()) return;
+
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    loadAdminSubscriptionPayments();
+  }
 );
 
 function syncAdminDashboardAccess() {
@@ -959,7 +965,10 @@ function showWorkspaceSection(sectionId) {
   if (sectionId === "reports-view") loadReports();
   if (sectionId === "debtors-view") loadDebtors();
   if (sectionId === "documents-view") loadInvoiceWorkspace();
-  if (sectionId === "admin-dashboard-view") loadAdminSubscriptionOverview();
+  if (sectionId === "admin-dashboard-view") {
+    loadAdminSubscriptionOverview();
+    loadAdminSubscriptionPayments();
+  }
 }
 
 document.querySelectorAll("[data-section]").forEach(button => {
@@ -1434,24 +1443,6 @@ document.getElementById("admin-notification-refresh")?.addEventListener(
 );
 
 function openSettingsDrawer() {
-  const adminCard = document.getElementById("settings-admin-payments");
-  if (adminCard) {
-    adminCard.hidden = !isDukaPulseAdministrator();
-  }
-
-  if (isDukaPulseAdministrator()) {
-    const adminTrigger = adminCard?.querySelector(".settings-accordion-trigger");
-    const adminPanel = adminCard?.querySelector(".settings-accordion-content");
-
-    if (adminTrigger && adminPanel) {
-      adminPanel.hidden = false;
-      adminTrigger.setAttribute("aria-expanded", "true");
-    }
-
-    loadAdminSubscriptionPayments();
-  }
-
-
   const nameInput = document.getElementById("settings-business-name");
   const message = document.getElementById("settings-business-message");
   const cashierNameInput = document.getElementById("settings-cashier-name");

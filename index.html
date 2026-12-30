@@ -1497,6 +1497,45 @@
       Payment approval remains subject to manual M-PESA transaction verification.
     </p>
 
+    <article class="admin-payment-management" id="admin-payment-management">
+      <div class="settings-card-heading">
+        <span class="settings-card-icon">₿</span>
+        <div>
+          <h2>Subscription Management</h2>
+          <p>Review customer payment reports and verify M-PESA confirmations.</p>
+        </div>
+      </div>
+      <div class="admin-payment-summary">
+        <div><strong id="admin-pending-count">—</strong><span>Pending payments</span></div>
+        <button type="button" class="primary-button" id="admin-payment-refresh">Refresh payments</button>
+      </div>
+
+      <section class="admin-notification-section">
+        <div class="admin-notification-summary">
+          <div>
+            <strong id="admin-notification-count" class="admin-notification-count">0 unread</strong>
+            <span>Payment notifications</span>
+          </div>
+          <button type="button" class="secondary-button" id="admin-notification-refresh">
+            Refresh inbox
+          </button>
+        </div>
+        <div id="admin-notification-list" class="admin-notification-list">
+          <p class="settings-help">Open this section to load payment notifications.</p>
+        </div>
+      </section>
+      <p id="admin-payment-message" class="settings-message" role="status"></p>
+      <h3 class="admin-payment-heading">Pending payments</h3>
+      <div id="admin-pending-payments" class="admin-payment-list">
+        <p class="settings-help">Open this section to load payments.</p>
+      </div>
+      <h3 class="admin-payment-heading">Payment history</h3>
+      <div id="admin-reviewed-payments" class="admin-payment-list">
+        <p class="settings-help">Reviewed payments will appear here.</p>
+      </div>
+      <p class="settings-help">Only approve a payment after checking the actual incoming M-PESA confirmation. Customer-submitted reports are not automatic Safaricom verification.</p>
+    </article>
+
   </div>
 </section>
 
@@ -1637,44 +1676,6 @@
       <p class="settings-help">Payments are verified by the DUKAPULSE administrator before subscription activation.</p>
     </article>
 
-    <article class="settings-card" id="settings-admin-payments" hidden>
-      <div class="settings-card-heading">
-        <span class="settings-card-icon">₿</span>
-        <div>
-          <h2>Subscription Management</h2>
-          <p>Review customer payment reports and verify M-PESA confirmations.</p>
-        </div>
-      </div>
-      <div class="admin-payment-summary">
-        <div><strong id="admin-pending-count">—</strong><span>Pending payments</span></div>
-        <button type="button" class="primary-button" id="admin-payment-refresh">Refresh payments</button>
-      </div>
-
-      <section class="admin-notification-section">
-        <div class="admin-notification-summary">
-          <div>
-            <strong id="admin-notification-count" class="admin-notification-count">0 unread</strong>
-            <span>Payment notifications</span>
-          </div>
-          <button type="button" class="secondary-button" id="admin-notification-refresh">
-            Refresh inbox
-          </button>
-        </div>
-        <div id="admin-notification-list" class="admin-notification-list">
-          <p class="settings-help">Open this section to load payment notifications.</p>
-        </div>
-      </section>
-      <p id="admin-payment-message" class="settings-message" role="status"></p>
-      <h3 class="admin-payment-heading">Pending payments</h3>
-      <div id="admin-pending-payments" class="admin-payment-list">
-        <p class="settings-help">Open this section to load payments.</p>
-      </div>
-      <h3 class="admin-payment-heading">Payment history</h3>
-      <div id="admin-reviewed-payments" class="admin-payment-list">
-        <p class="settings-help">Reviewed payments will appear here.</p>
-      </div>
-      <p class="settings-help">Only approve a payment after checking the actual incoming M-PESA confirmation. Customer-submitted reports are not automatic Safaricom verification.</p>
-    </article>
 
     <article class="settings-card" id="settings-about">
       <div class="settings-card-heading">

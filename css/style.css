@@ -9229,10 +9229,6 @@ body.dark-theme #dashboard-view #inventory-intelligence-view .ii-profit-negative
 
 
 /* DUKAPULSE administrator subscription payment review */
-#settings-admin-payments[hidden] {
-  display: none !important;
-}
-
 .admin-payment-summary,
 .admin-payment-item-heading,
 .admin-payment-actions {
