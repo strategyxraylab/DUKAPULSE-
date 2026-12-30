@@ -1236,8 +1236,15 @@ function renderAdminPaymentList(container, payments, pending) {
           await loadAdminSubscriptionPayments();
         } catch (error) {
           console.error("Payment approval failed:", error);
-          message.textContent =
-            error.message || "Payment approval failed. Please try again.";
+
+          if (error.code === "23505") {
+            message.textContent =
+              "Duplicate M-PESA receipt detected. This transaction code has already been registered. No additional subscription has been activated. Please investigate the payment record.";
+          } else {
+            message.textContent =
+              error.message || "Payment approval failed. Please try again.";
+          }
+
           approve.disabled = false;
           reject.disabled = false;
         }
